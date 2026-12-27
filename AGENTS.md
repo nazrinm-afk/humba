@@ -25,7 +25,14 @@
 
 ### 4. Service Worker & Security Hygiene
 - Whenever updating `index.html`, remember to bump `CACHE_NAME` in `sw.js` before release so iOS standalone PWAs fetch the latest build.
-- **NEVER** hardcode Gemini/Google API keys (`AIza...`) in source files. Use device-local storage (`thumba:gemini_api_key`) or a backend proxy (e.g., Firebase Cloud Functions).
+- **NEVER** hardcode Gemini/Google API keys (`AIza...`) in source files. Keep client keys in device-local storage (`thumba:gemini_api_key`) during R&D.
+
+### 5. 100% Free R&D & BYOS Storage Policy
+- **Strictly Free During R&D:** Never make purchasing decisions, link billing, or provision paid cloud services without first explaining costs and options and getting explicit user approval.
+- **Storage Architecture (BYOS):** During R&D, keep data in `localStorage`. When cloud sync is added later, follow the `2List` Bring-Your-Own-Storage model (**user's own Google Sheets** in their Google Drive) rather than paid centralized databases unless explicitly requested.
+
+### 6. Code Hygiene & Zero-Regression Rule
+- Keep code clean, readable, and minimal without bloat. When editing an area, safely clean up redundant or unused lines left behind in that area — while **NEVER** breaking or altering locked Liquid Glass optics, design aesthetics, or working app behavior.
 
 ---
 
