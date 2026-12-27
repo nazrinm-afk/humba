@@ -1,0 +1,19 @@
+{
+  "name": "+humba · Creator Studio",
+  "short_name": "+humba",
+  "description": "Capture ideas fast, shape them non-linearly, and script in your own voice with +humbaprint.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f0b0c",
+  "theme_color": "#0f0b0c",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
