@@ -2565,7 +2565,7 @@ if(window.navigator.standalone||window.matchMedia('(display-mode: standalone)').
   window.visualViewport?.addEventListener('resize', syncVH, {passive:true});
 })();
 
-const DEFAULT_GEMINI_KEY = atob('QVEuQWI4Uk42S2hOWjA2MG40Ui1pMjNsN2FZaFhiMmdnbHVjN0w1NmNQcS0xbnhEb2NQZmc=');
+const DEFAULT_GEMINI_KEY = '';
 const STORE_PREFIX = 'thumba:space:';
 const ACTIVE_SPACE_KEY = 'thumba:active_space';
 const GEMINI_KEY_STORAGE = 'thumba:gemini_api_key';
@@ -11333,8 +11333,8 @@ function renderSheet(){
             <span class="settings-menu-left">
               <span class="settings-menu-ico"><svg viewBox="0 0 24 24"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span>
               <span>
-                <span class="settings-menu-title">Custom Gemini API Key (Optional)</span>
-                <span class="settings-menu-sub">${hasCustomKey ? 'Custom key active' : 'Using built-in key'}</span>
+                <span class="settings-menu-title">Gemini API Key</span>
+                <span class="settings-menu-sub">${hasCustomKey ? 'Device key active' : 'Add key in Settings'}</span>
               </span>
             </span>
             <span class="settings-menu-chev">›</span>
@@ -11366,10 +11366,10 @@ function renderSheet(){
         body.innerHTML = renderSettingsThemeHTML();
         bindSettingsThemeUI();
       } else if(settingsSub === 'api'){
-        ti.textContent = 'Custom Gemini API Key';
+        ti.textContent = 'Gemini API Key';
         body.innerHTML = `
           <form id="api-key-form" class="card" style="display:flex;flex-direction:column;gap:10px">
-            <label>Custom Gemini API Key (optional)<input type="password" name="apiKey" value="${esc(localStorage.getItem(GEMINI_KEY_STORAGE)||'')}" placeholder="Leave blank to use built-in key"></label>
+            <label>Gemini API Key (saved locally on this device)<input type="password" name="apiKey" value="${esc(localStorage.getItem(GEMINI_KEY_STORAGE)||'')}" placeholder="Paste your Gemini API key…"></label>
             <div class="row">
               <button type="submit" class="primary" style="flex:1">Save Key</button>
               <button type="button" style="flex:1" data-act="export-json">Export JSON</button>
