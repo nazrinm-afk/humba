@@ -1,0 +1,25 @@
+{
+  "humba-safety-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/pre-tool-guard.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "humba-syntax-gate": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./hooks/stop-syntax-gate.mjs",
+        "timeout": 15
+      }
+    ]
+  }
+}

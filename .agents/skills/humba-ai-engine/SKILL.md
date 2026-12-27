@@ -1,0 +1,92 @@
+---
+name: humba-ai-engine
+description: >-
+  Locked +humba AI Script Generation, 4-Tier Master Priority List, 9 Hidden
+  Sub-Stats, Platform-Native Playbook, Module Learning Blueprint v2.0, and
+  +humbaprint onboarding/generation specs. Activate whenever editing Gemini
+  prompts, geminiGenerate calls, +humbaprint fields, Deck/Create/Plan
+  workflows, or Module Learning logic.
+---
+
+# +humba AI Script Engine & Module Learning Spec
+
+Whenever designing or modifying `+humba`'s AI prompts, `+humbaprint` fields, `Deck` / `Create` / `Plan` workflows, or **Module Learning**, enforce both the **4-Tier Master Priority List (Living Spec v1.0)** and **Blueprint v2.0** below (Blueprint v2.0 strictly builds on top of — never overrides — the 4-Tier Master Priority List and the `3×3` 9 Hidden Sub-Stats).
+
+---
+
+## 1. Master Priority List (Living Spec v1.0)
+
+Ordered from highest-impact non-negotiables to fine-tuning:
+
+### Tier 1 — Hard Constraints & Voice Anchor (Non-Negotiable)
+1. **Language & Guardrails (`Do Not Say`)**: Output language / natural everyday register and strict taboos/exclusions override everything else.
+2. **POV & Role Identity**:
+   - **Personal**: Equipped Persona(s) (`Affiliate · UGC · Creator · Agent · Educator · Storyteller`) driven by the `3×3` **9 Hidden Sub-Stats** (`Self-Presence`, `Relatability`, `Narrative Flow` | `Authority`, `Trust`, `Practicality` | `Urgency`, `Brand Structure`, `CTA Directness`).
+   - **Company**: **No Persona cards** — driven by `Position (Owner | Staff)` POV (`Owner` = founder/solo voice, `Staff` = team voice).
+3. **Studied Voice DNA** *(when present)*: Extracted rhythm, slang, phrasing, and pacing from `Upload` clips, `Study Inspo`, or user's own account acts as the top style anchor.
+
+### Tier 2 — Soul, Flavor & Factual Grounding (Human vs. Generic AI)
+4. **Gene Pool (`Pool` Tab)**: Honeycomb trait/niche/hobby bubbles (~7–8 editable words, e.g. `warm`, `cheerful`, `kampung`, `gold`, `craft`) shaping tone, metaphors, and everyday voice across both Personal & Company.
+5. **Identity, Niche, Product / Services & USP** *(+ Brand Name & Business Location if physical)*: Concrete factual grounding to prevent generic or hallucinated claims.
+6. **Story Dump / Idea Input** (`Deck → T1 Story` + `Review` flag): The specific message or story for that single video.
+
+### Tier 3 — Structure & Production Mechanics
+7. **Content Type / Review Placement**:
+   - **Company Content Types** (in `Deck → T2 Setup` & `Plan`): `Promo · Showcase · Expert · Culture` (where `Culture` uses a lightweight **Shot & Scene Breakdown** mode rather than a long spoken script, while still appearing in `Plan`).
+   - **Review Placement**: `Direct · Beginning · Middle · End`.
+8. **Target Duration & Video Style**: Duration (`15s · 30s · 60s · 90s+`) sets word budget; Style (`Visual + Text · Voiceovers · On Camera: Full Script / Bullet Points`) sets output format.
+9. **Selling Style & Hook Vibe**: `Value / Story · Soft-Sell · Direct Sell` and `Auto · Problem · Curiosity · Story`.
+
+### Tier 4 — Audience Calibration & Finishing Touches
+10. **Target Audience**: `Local vs Global`, `Age (IN–OUT)`, and `Gender`.
+11. **Default CTA**: Explicit closing CTA (falls back to Persona `ctaStyle` if blank).
+12. **Weekly Posting Rhythm**: Governs 30-day `Plan` content-mix scheduling rather than single-script phrasing.
+
+### Module Learning Live Tuning Knobs
+Future **Module Learning** adjusts only the 3 highest-leverage adaptive levers rather than mutating all 12 items:
+1. **9 Hidden Sub-Stats** (`#2`),
+2. **Gene Pool Weights** (`#4`),
+3. **Hook Vibe & Duration/Pacing** (`#8–#9`).
+
+---
+
+## 2. Blueprint v2.0 (Module Learning, 4-Step Deck/Create & Zero-Friction `+humbaprint`)
+
+1. **Silent Ever-Learning Engine (`A + B`)**:
+   - **A (Silent Edit Diff)**: Compares AI output (`aiSnapshot`) against user edits in `hook`, `body`, `cta`, `caption` and stores lightweight style/brevity preference lessons.
+   - **B (Hook Selection & Script Retention)**: Learns from which of the 5 Hooks the user picks, which `Content Depth` is kept, and which active `Gene Pool` words stay associated with crafted scripts.
+   - Tunes clamped deltas (`±15`) on top of the base **9 Hidden Sub-Stats** (or `Company Owner|Staff` tone), **Gene Pool Weights**, **Hook Vibe & Duration/Point-Pacing**, and **Content Depth & Platform-Native Preference**.
+2. **Voice Anchor vs. Inspo Separation**:
+   - **`Your Account` (`Your ID`)**: Used strictly for the creator's own voice, phrasing, and delivery (even on low-view accounts).
+   - **`Inspo Account` & `Inspo Video` (Upload, 0 KB stored)**: Gemini Video studies pacing, hook timing, and shot breakdown cleanly as structural inspiration, fused with the creator's own voice.
+3. **Platform-Native Playbook (`TikTok · Instagram · Threads · Facebook` — 4 platforms only, YouTube removed app-wide)**:
+   - Scripts and copywriting captions work hand-in-hand with distinct per-platform treatment:
+     - **TikTok**: ultra-fast 1.5s visual/spoken hook + crisp straight-to-point caption
+     - **Instagram**: save/share-worthy structure + scannable micro-story
+     - **Threads**: raw conversational thought-starter, non-ad voice
+     - **Facebook**: fuller narrative context + clear direct action
+4. **Content DNA, Fact Grounding & Point-Budgeting**:
+   - **3 Content Depths**: `Straightforward` (fast benefits), `Breakdown` (explain each ingredient/feature one-by-one), `Holistic` (whole-life benefit & comparison vs. alternatives).
+   - **3 Fact Sources**: `Snap Pamphlet` (0 KB Gemini Vision OCR), user quick story/product highlights, and `AI Product Research` (Search Grounding + high-performing staple angles in that niche).
+   - **Duration Point Budgets**:
+     - `15s`: `1–2` core pts
+     - `30s`: `3–4` pts
+     - `60s`: `5–6` pts (enriching sparse feature lists with holistic/comparison value instead of filler)
+     - `90s+`: `6–8` layered pts
+5. **Unified 4-Step Dot-Only `Deck` & `Create` Engine** *(formerly `Express`)*:
+   - **4 Dots Only** (no text step labels `1. Story / 2. Setup / 3. Script`): Both Deck cards and inside `idea-detail` show 4 dots (`●○○○` → `●●●●` = Story · Setup · 5 Hooks · Script).
+   - After Step 1 (`Story`), user gets two frictionless choices (no repeated `Skip` buttons): **`Create Script`** (jumps straight to **Step 3: 5 Hooks**) or **`Input More Data`** (**Step 2: Setup** → Platform, Depth, Duration, Style, Pamphlet / Inspo Video → **Step 3: 5 Hooks**).
+   - **Hook-First Workflow**: Both `Deck` and Home radial **`Create`** (styled as **Concept 01 — The Blank Canvas**, zero boxes, inline underlined switcher, compact `Generate Hooks →` button) generate **5 distinct Hooks** (`Curiosity · Story · Fact · Bold · Value`) first so the selected hook locks the script trajectory and trains Module Learning before crafting Step 4 (`Script`).
+6. **Zero-Friction `+humbaprint` & `1/4 → 4/4` Indicator**:
+   - Onboarding & `+humbaprint` replace `Max 5 words` with **1 sentence** (*"I create content about..."*) and **remove manual `Brand / Topic / Story` buttons**.
+   - AI uses live Google Search Grounding to auto-detect real-world brands (e.g. `Public Gold`); ONLY if an unlisted/new business name (e.g. `Dinding Putih`) is not found online does AI ask **1 polite inline clarifying question** instead of guessing.
+   - Replaces `Not really ↻` with **`More Angles +`** (keeps already-selected angles and replaces only unselected chips, up to 10 max).
+   - Non-compulsory `1/4 → 4/4` completion state renders as a subtle **4-segment Amber Gold arc** around the Home `+humbaprint` bubble and a soft clickable **`+humbaprint not complete`** note below the Home top `+` logo (automatically hides once `4/4` is reached, including naturally after 3+ scripts via Module Learning).
+
+---
+
+## 3. Gemini API & Security Hygiene
+
+- All Gemini calls flow through `geminiGenerate` in `index.html` (or a future Firebase Cloud Function proxy).
+- **NEVER** hardcode a Gemini/Google API key (`AIza...`) in source code. Keep client keys strictly in device-local storage (`thumba:gemini_api_key`) until migrated to a backend proxy.
+- When changing model IDs or request payloads, verify the current model availability and API schema via live docs first.
