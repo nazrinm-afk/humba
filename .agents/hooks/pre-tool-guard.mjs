@@ -86,13 +86,18 @@ function main() {
 
   // 1. Block hardcoded API keys in file edits (except inside .agents/hooks/)
   if (
+    toolName === 'write_file' ||
+    toolName === 'edit_file' ||
     toolName === 'write_to_file' ||
     toolName === 'replace_file_content' ||
     toolName === 'multi_replace_file_content'
   ) {
-    const targetFile = String(args.TargetFile || '');
+    const targetFile = String(args.Path || args.TargetFile || '');
     if (!targetFile.includes('/.agents/hooks/') && !targetFile.includes('\\.agents\\hooks\\')) {
       const strings = collectStrings([
+        args.Content,
+        args.Replacement,
+        args.Edits,
         args.CodeContent,
         args.ReplacementContent,
         args.ReplacementChunks,
