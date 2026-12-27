@@ -160,3 +160,9 @@ Strictly **builds on top of** (never overrides) the 4-Tier Master Priority List 
    - AI uses live Google Search Grounding to auto-detect real-world brands (e.g. `Public Gold`); ONLY if an unlisted/new business name (e.g. `Dinding Putih`) is not found online does AI ask **1 polite inline clarifying question** instead of guessing.
    - Replaces `Not really ↻` with **`More Angles +`** (keeps already-selected angles and replaces only unselected chips, up to 10 max).
    - Non-compulsory `1/4 → 4/4` completion state renders as a subtle **4-segment Amber Gold arc** around the Home `+humbaprint` bubble and a soft clickable **`+humbaprint not complete`** note below the Home top `+` logo (automatically hides once `4/4` is reached, including naturally after 3+ scripts via Module Learning).
+
+---
+
+## Behavioral Rule — Verify Live UI Before Instructing
+- Never guess menu names, button labels, URLs, or disabled/enabled states from memory for **any** app or web console — including Google sister products (**Antigravity App**, **Google Cloud Console**, **Google AI Studio**, **Gemini**) as well as **GitHub**, **Netlify**, **`+humba`**, and **`2List`**.
+- **Always verify first**: inspect live `index.html` for own apps, read `antigravity-guide` / live `antigravity.google/docs/*.md` for Antigravity, and use `search_web` for Google Cloud Console / AI Studio / external web consoles before giving step-by-step instructions. If uncertain, say so upfront instead of guessing.
