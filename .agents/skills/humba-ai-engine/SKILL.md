@@ -66,12 +66,12 @@ Future **Module Learning** adjusts only the 3 highest-leverage adaptive levers r
      - **Threads**: raw conversational thought-starter, non-ad voice
      - **Facebook**: fuller narrative context + clear direct action
 4. **Content DNA, Fact Grounding & Point-Budgeting**:
-   - **3 Content Depths**: `Straightforward` (fast benefits), `Breakdown` (explain each ingredient/feature one-by-one), `Holistic` (whole-life benefit & comparison vs. alternatives).
+   - **3 Content Depths**: `Straightforward` (fast benefits), `Breakdown` (explain each ingredient/feature one-by-one), `Perspective` (big-picture life impact & comparison vs. old way / alternatives).
    - **3 Fact Sources**: `Snap Pamphlet` (0 KB Gemini Vision OCR), user quick story/product highlights, and `AI Product Research` (Search Grounding + high-performing staple angles in that niche).
    - **Duration Point Budgets**:
      - `15s`: `1–2` core pts
      - `30s`: `3–4` pts
-     - `60s`: `5–6` pts (enriching sparse feature lists with holistic/comparison value instead of filler)
+     - `60s`: `5–6` pts (enriching sparse feature lists with big-picture perspective/comparison value instead of filler)
      - `90s+`: `6–8` layered pts
 5. **Unified 4-Step Dot-Only `Deck` & `Create` Engine** *(formerly `Express`)*:
    - **4 Dots Only** (no text step labels `1. Story / 2. Setup / 3. Script`): Both Deck cards and inside `idea-detail` show 4 dots (`●○○○` → `●●●●` = Story · Setup · 5 Hooks · Script).

@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>+humba — Module Learning Simulator (v2.0 vs v2.1)</title>
+<style>
+  :root {
+    --bg: #0b1118;
+    --surface: #121a24;
+    --surface-2: #182230;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #eef2f6;
+    --muted: #94a3b8;
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.12);
+    --sky: #38bdf8;
+    --rose: #fb7185;
+    --radius: 14px;
+    --radius-sm: 9px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 12% 0%, #152536 0%, var(--bg) 48%, #091815 100%);
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.48;
+  }
+  button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+    font-size: 13px;
+  }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px;
+    background: rgba(11, 17, 24, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .plus-orb {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--emerald), #059669);
+    display: grid; place-items: center;
+    font-size: 20px; font-weight: 700; color: #04130f;
+    box-shadow: 0 0 22px rgba(16, 185, 129, 0.35);
+    flex-shrink: 0;
+  }
+  .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+  .brand p { font-size: 11px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-btn {
+    padding: 6px 11px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border-strong);
+    color: var(--text); font-size: 12px; font-weight: 600;
+    transition: background .15s, border-color .15s;
+  }
+  .pill-btn:hover { background: #223043; border-color: rgba(255,255,255,0.28); }
+  .pill-btn.primary {
+    background: var(--emerald); color: #052019; border-color: transparent; font-weight: 700;
+  }
+  .pill-btn.primary:hover { background: #34d399; }
+  .pill-btn.warn { border-color: rgba(245,158,11,0.5); color: #fcd34d; background: var(--amber-soft); }
+  .pill-btn.danger { border-color: rgba(251,113,133,0.45); color: #fda4af; }
+  .key-dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px;
+    background: var(--rose);
+  }
+  .key-dot.ok { background: var(--emerald); }
+
+  /* Layout */
+  .shell {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px 18px 40px;
+    max-width: 1580px;
+    margin: 0 auto;
+  }
+  @media (max-width: 980px) {
+    .shell { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: rgba(18, 26, 36, 0.92);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .card + .card { margin-top: 12px; }
+  .card-title {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .card-title strong { color: var(--text); }
+
+  /* Sidebar */
+  .sidebar { display: flex; flex-direction: column; gap: 12px; }
+  .hist-list { display: flex; flex-direction: column; gap: 6px; max-height: 290px; overflow-y: auto; }
+  .hist-item {
+    padding: 8px 10px; border-radius: var(--radius-sm);
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 3px; cursor: pointer;
+    transition: border-color .15s;
+  }
+  .hist-item:hover, .hist-item.active { border-color: var(--emerald); }
+  .hist-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .hist-title { font-weight: 700; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hist-meta { font-size: 10.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .hist-del { background: none; border: none; color: var(--muted); font-size: 13px; padding: 0 3px; }
+  .hist-del:hover { color: var(--rose); }
+  .tag {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 1px 6px; border-radius: 999px;
+    background: rgba(148,163,184,0.14); color: #cbd5e1;
+  }
+  .tag.win-v21 { background: var(--emerald-soft); color: #6ee7b7; }
+  .tag.win-v20 { background: rgba(56,189,248,0.14); color: #7dd3fc; }
+  .tag.win-tie { background: var(--amber-soft); color: #fcd34d; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .mini-stat {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 7px 9px;
+  }
+  .mini-stat .k { font-size: 10px; color: var(--muted); }
+  .mini-stat .v { font-size: 16px; font-weight: 800; color: #fff; }
+  .delta-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .delta-chip {
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .delta-chip.pos { color: #6ee7b7; border-color: rgba(16,185,129,0.4); }
+  .delta-chip.neg { color: #fda4af; border-color: rgba(251,113,133,0.4); }
+  .lesson-row {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;
+    padding: 5px 7px; border-radius: 6px; background: var(--surface-2);
+    font-size: 11px; color: #cbd5e1; margin-top: 4px;
+  }
+  .lesson-row button { background: none; border: none; color: var(--muted); font-size: 12px; flex-shrink: 0; }
+  .lesson-row button:hover { color: var(--rose); }
+
+  /* Form controls */
+  label.fld { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+  input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--emerald); }
+  textarea { resize: vertical; min-height: 74px; line-height: 1.45; }
+  .row { display: grid; gap: 10px; }
+  .row.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .row.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .row.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 720px) {
+    .row.cols-3, .row.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* Gene Pool Chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .chip {
+    padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--muted);
+  }
+  .chip.on { background: var(--emerald-soft); border-color: var(--emerald); color: #6ee7b7; }
+  .chip.persona.on { background: rgba(56,189,248,0.16); border-color: var(--sky); color: #bae6fd; }
+  .chip.amber.on { background: var(--amber-soft); border-color: var(--amber); color: #fde68a; }
+
+  /* 4-Step Dot Indicator */
+  .dots-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .dots { display: flex; align-items: center; gap: 8px; }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(148,163,184,0.28); border: none; padding: 0;
+    transition: transform .15s, background .15s;
+  }
+  .dot.active { background: var(--amber); transform: scale(1.25); box-shadow: 0 0 10px rgba(245,158,11,0.5); }
+  .dot.done { background: var(--emerald); }
+  .step-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+
+  /* Hooks Grid */
+  .hooks-grid { display: grid; grid-template-columns: 1fr; gap: 7px; margin-top: 8px; }
+  .hook-opt {
+    text-align: left; width: 100%;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    background: var(--surface-2); border: 1px solid var(--border-strong);
+    transition: border-color .15s, background .15s;
+  }
+  .hook-opt:hover { border-color: var(--amber); }
+  .hook-opt.selected { border-color: var(--emerald); background: var(--emerald-soft); }
+  .hook-vibe {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 2px;
+  }
+  .hook-opt.selected .hook-vibe { color: #6ee7b7; }
+  .hook-txt { font-size: 13px; color: var(--text); }
+
+  /* Side-by-Side Comparison */
+  .ab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .ab-grid.single { grid-template-columns: 1fr; }
+  @media (max-width: 1120px) { .ab-grid { grid-template-columns: 1fr; } }
+  .ab-col {
+    border-radius: var(--radius); padding: 12px;
+    border: 1px solid var(--border-strong);
+    background: rgba(12, 19, 28, 0.72);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .ab-col.v21 {
+    border-color: rgba(16, 185, 129, 0.55);
+    background: rgba(6, 36, 29, 0.34);
+  }
+  .ab-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding-bottom: 7px; border-bottom: 1px solid var(--border);
+  }
+  .ab-badge {
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 5px;
+    background: #334155; color: #f8fafc;
+  }
+  .ab-col.v21 .ab-badge { background: var(--emerald); color: #052019; }
+  .ab-meta { font-size: 11px; color: var(--muted); }
+  .ab-field label { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .ab-col.v21 .ab-field label { color: #6ee7b7; }
+  .ab-field textarea { min-height: 46px; font-size: 12.6px; background: rgba(15, 23, 42, 0.65); }
+  .ab-field textarea.tall { min-height: 185px; }
+  .shot-box {
+    background: rgba(15, 23, 42, 0.58);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+    font-size: 11.8px;
+  }
+  .shot-box h4 {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 6px;
+  }
+  .flat-shots { padding-left: 16px; color: #cbd5e1; }
+  .flat-shots li { margin-bottom: 3px; }
+  .scene-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .scene-card {
+    background: rgba(16, 185, 129, 0.06);
+    border: 1px solid rgba(16, 185, 129, 0.24);
+    border-radius: 7px; padding: 7px 9px;
+  }
+  .scene-title { font-size: 11px; font-weight: 800; color: #6ee7b7; margin-bottom: 3px; display: flex; justify-content: space-between; }
+  .scene-card ul { padding-left: 15px; color: #e2e8f0; }
+  .scene-card li { font-size: 11.3px; margin-bottom: 2px; }
+
+  .rating-bar {
+    margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-sm);
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .lang-banner {
+    font-size: 11px; color: #fde68a; background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.28); border-radius: 8px;
+    padding: 7px 10px; margin-bottom: 10px;
+  }
+  .status-line {
+    font-size: 12px; color: #6ee7b7; font-weight: 600; min-height: 18px;
+  }
+  .status-line.err { color: var(--rose); }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(5, 10, 16, 0.72); backdrop-filter: blur(8px);
+    display: grid; place-items: center; padding: 16px;
+  }
+  .modal {
+    width: min(460px, 100%);
+    background: var(--surface); border: 1px solid var(--border-strong);
+    border-radius: 16px; padding: 18px;
+  }
+  .modal h3 { font-size: 15px; margin-bottom: 6px; }
+  .modal p { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; border: 1px solid rgba(16,185,129,0.5);
+    padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 80;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Print A4 Landscape */
+  @media print {
+    @page { size: A4 landscape; margin: 9mm; }
+    body { background: #fff; color: #111827; font-size: 9px; }
+    .topbar, .sidebar, .step-actions, .rating-bar, .dots-bar, #step-1-2-wrap, #step-3-wrap, .no-print { display: none !important; }
+    .shell { display: block; padding: 0; max-width: none; }
+    .card { background: #fff; border: none; padding: 0; }
+    .ab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ab-col { background: #f8fafc; border: 1px solid #cbd5e1; color: #111827; }
+    .ab-col.v21 { background: #f0fdf9; border: 1.5px solid #059669; }
+    .ab-field textarea { background: #fff; color: #111827; border: 1px solid #cbd5e1; }
+    .shot-box, .scene-card { background: #fff; color: #111827; border: 1px solid #cbd5e1; }
+    .flat-shots, .scene-card ul { color: #1e293b; }
+    .ab-field label, .ab-col.v21 .ab-field label, .scene-title { color: #065f46; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="plus-orb">+</div>
+    <div>
+      <h1>+humba Module Learning Simulator</h1>
+      <p>Sandbox for <strong>+ Create</strong> · Live A/B (v2.0 vs v2.1) · Local Storage Only (<code>index.html</code> untouched)</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn" id="btn-api-modal"><span class="key-dot" id="key-dot"></span>API Key</button>
+    <button class="pill-btn" id="btn-new-run">+ New Simulation</button>
+    <button class="pill-btn" id="btn-print">Print / Save PDF</button>
+    <button class="pill-btn" id="btn-import">Import JSON</button>
+    <button class="pill-btn" id="btn-export">Export JSON</button>
+    <input type="file" id="import-file" accept=".json,application/json" class="hidden">
+  </div>
+</header>
+
+<div id="sandbox-banner" class="hidden no-print" style="margin:12px 18px 0;max-width:1544px;margin-inline:auto;padding:9px 14px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.45);color:#fde68a;font-size:12px;line-height:1.45;">
+  <strong>Preview Pane Sandboxed:</strong> This embedded viewer blocks <code>localStorage</code>, so data lives in <strong>session memory only</strong> (resets when closed). For permanent auto-save, open <strong><a href="http://localhost:8765/module-learning-sim.html" target="_blank" rel="noopener" style="color:#fcd34d;text-decoration:underline;">http://localhost:8765/module-learning-sim.html</a></strong> in Chrome/Safari — or use <strong>Export / Import JSON</strong>.
+</div>
+
+<main class="shell">
+  <!-- LEFT SIDEBAR: STORAGE HISTORY + LIVE MODULE LEARNING BRAIN -->
+  <aside class="sidebar">
+    <section class="card">
+      <div class="card-title"><strong>Saved Runs</strong><span id="hist-count">0 runs</span></div>
+      <div class="hist-list" id="hist-list">
+        <div style="font-size:11.5px;color:var(--muted);">No simulations saved yet. Create one using the + panel →</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><strong>Live Module Learning</strong><button class="pill-btn danger" style="padding:2px 8px;font-size:10px;" id="btn-reset-lr">Reset</button></div>
+      <div class="stat-grid">
+        <div class="mini-stat"><div class="k">Scripts Learned</div><div class="v" id="lr-scripts">0</div></div>
+        <div class="mini-stat"><div class="k">Hooks Picked</div><div class="v" id="lr-hooks">0</div></div>
+      </div>
+      <div style="font-size:10.5px;color:var(--muted);margin-bottom:4px;">Top Hook: <strong id="lr-top-hook" style="color:#fcd34d;">—</strong> · Top Depth: <strong id="lr-top-depth" style="color:#6ee7b7;">—</strong></div>
+      <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-top:8px;">Sub-Stat Deltas (±15)</div>
+      <div class="delta-chips" id="lr-deltas"></div>
+      <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-top:8px;">Silent Edit Lessons</div>
+      <div id="lr-lessons"><div style="font-size:11px;color:var(--muted);margin-top:3px;">Edit any generated script field to trigger silent learning.</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><strong>Language Policy</strong><span class="tag win-v21">Global</span></div>
+      <p style="font-size:11.3px;color:#cbd5e1;line-height:1.45;">
+        <code>Module Video 1 &amp; 2</code> teach <strong>structure, pacing &amp; shot density only</strong> — never dialect.
+        Unless you enter a custom dialect, Malay defaults to <strong>neutral KL BM</strong> and English defaults to <strong>neutral international/US English</strong>.
+      </p>
+    </section>
+  </aside>
+
+  <!-- RIGHT MAIN: +HUMBAPRINT MINI + 4-STEP + CREATE FLOW -->
+  <div>
+    <!-- Mini +humbaprint -->
+    <section class="card no-print">
+      <div class="card-title">
+        <strong>+humbaprint Profile (Auto-Saved)</strong>
+        <button class="pill-btn" style="padding:2px 9px;font-size:11px;" id="btn-toggle-hp">Hide</button>
+      </div>
+      <div id="hp-body">
+        <div class="row cols-4" style="margin-bottom:10px;">
+          <div>
+            <label class="fld">Account Type</label>
+            <select id="hp-account">
+              <option value="personal">Personal (I / Solo)</option>
+              <option value="company-owner">Company — Owner</option>
+              <option value="company-staff">Company — Staff</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld">Output Language / Register</label>
+            <select id="hp-lang-preset">
+              <option value="Bahasa Melayu neutral KL (standard casual, NO regional dialect)">Neutral KL BM (Default)</option>
+              <option value="Neutral international everyday English (US/Global, NO Malaysian/Singlish slang)">Neutral Intl / US English (Default)</option>
+              <option value="Casual conversational Indonesian (neutral Jakarta everyday)">Neutral Indonesian</option>
+              <option value="custom">Custom Language / Dialect...</option>
+            </select>
+          </div>
+          <div id="hp-lang-custom-wrap" class="hidden">
+            <label class="fld">Custom Language / Dialect</label>
+            <input type="text" id="hp-lang-custom" placeholder="e.g. Kedah BM, Kelantan BM, UK English">
+          </div>
+          <div>
+            <label class="fld">Audience Scope</label>
+            <select id="hp-scope">
+              <option value="local">Local</option>
+              <option value="global">Global</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld">Audience Location</label>
+            <input type="text" id="hp-location" placeholder="e.g. Malaysia / United States">
+          </div>
+        </div>
+
+        <div class="row cols-2" style="margin-bottom:8px;">
+          <div>
+            <label class="fld">Niche / What You Do</label>
+            <input type="text" id="hp-niche" placeholder="e.g. Everyday lifestyle & travel, personal finance, skincare">
+          </div>
+          <div>
+            <label class="fld">Guardrails (Do Not Say)</label>
+            <input type="text" id="hp-guardrails" placeholder="e.g. No medical claims, no regional slang, no hard-sell">
+          </div>
+        </div>
+
+        <div style="margin-bottom:8px;">
+          <label class="fld">Persona (Personal Mode)</label>
+          <div class="chips" id="hp-persona-chips"></div>
+        </div>
+
+        <div>
+          <label class="fld">Gene Pool (Tone &amp; Flavor)</label>
+          <div class="chips" id="hp-pool-chips"></div>
+          <div style="display:flex;gap:6px;margin-top:6px;max-width:290px;">
+            <input type="text" id="hp-pool-add" placeholder="Add custom tag (e.g. Calm, Gold)">
+            <button class="pill-btn" id="btn-add-pool">Add</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- + Create 4-Step Workspace -->
+    <section class="card" id="create-card">
+      <div class="dots-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;">+ Create Simulator</span>
+          <div class="dots" id="step-dots">
+            <button class="dot active" data-step="1" title="Step 1: Story"></button>
+            <button class="dot" data-step="2" title="Step 2: Setup"></button>
+            <button class="dot" data-step="3" title="Step 3: 5 Hooks"></button>
+            <button class="dot" data-step="4" title="Step 4: Script & Shot Plan"></button>
+          </div>
+          <span id="step-label" style="font-size:11.5px;color:var(--muted);">Step 1 · Story / Idea</span>
+        </div>
+        <div class="status-line" id="status-line"></div>
+      </div>
+
+      <div id="step-1-2-wrap">
+        <div class="lang-banner" id="active-lang-banner"></div>
+
+        <!-- Step 1 -->
+        <div id="step-1">
+          <label class="fld">What's your video idea, topic, or story?</label>
+          <textarea id="in-topic" placeholder="Write like you'd tell a friend — e.g. Day 1 in Langkawi, or Why traffic jams start at 4pm now, or Review Head & Shoulders..."></textarea>
+          <div class="row cols-3" style="margin-top:10px;align-items:end;">
+            <div>
+              <label class="fld">Review / Product Mode</label>
+              <select id="in-is-review">
+                <option value="no">Normal Content (No Product)</option>
+                <option value="yes">Includes Product / Review</option>
+              </select>
+            </div>
+            <div id="wrap-product" class="hidden">
+              <label class="fld">Product / Brand Name</label>
+              <input type="text" id="in-product" placeholder="e.g. Head & Shoulders">
+            </div>
+            <div id="wrap-placement" class="hidden">
+              <label class="fld">Review Placement</label>
+              <select id="in-placement">
+                <option value="middle">Middle (Edu/Story → Pivot)</option>
+                <option value="end">End (Soft Reveal)</option>
+                <option value="direct">Direct (Product First)</option>
+                <option value="beginning">Beginning</option>
+              </select>
+            </div>
+          </div>
+          <div class="step-actions">
+            <button class="pill-btn primary" id="btn-to-hooks-fast">Generate 5 Hooks →</button>
+            <button class="pill-btn" id="btn-to-setup">Input More Data (Setup)</button>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="step-2" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+          <div class="row cols-4">
+            <div>
+              <label class="fld">Platform</label>
+              <select id="in-platform">
+                <option value="TikTok">TikTok</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Threads">Threads</option>
+                <option value="Facebook">Facebook</option>
+              </select>
+            </div>
+            <div>
+              <label class="fld">Content Depth</label>
+              <select id="in-depth">
+                <option value="straightforward">Straightforward</option>
+                <option value="breakdown" selected>Breakdown</option>
+                <option value="perspective">Perspective</option>
+              </select>
+            </div>
+            <div>
+              <label class="fld">Duration</label>
+              <select id="in-duration">
+                <option value="15s">15s</option>
+                <option value="30s">30s</option>
+                <option value="60s" selected>60s</option>
+                <option value="90s+">90s+</option>
+              </select>
+            </div>
+            <div>
+              <label class="fld">Video Style</label>
+              <select id="in-style">
+                <option value="Voiceovers">Voiceovers</option>
+                <option value="On Camera: Full Script">On Camera: Full Script</option>
+                <option value="On Camera: Bullet Points">On Camera: Bullet Points</option>
+                <option value="Visual + Text">Visual + Text</option>
+              </select>
+            </div>
+          </div>
+          <div class="row cols-2" style="margin-top:10px;">
+            <div>
+              <label class="fld">Run Mode</label>
+              <select id="in-mode">
+                <option value="ab">A/B Compare (v2.0 Current vs v2.1 Human Touch)</option>
+                <option value="v21">v2.1 Only (Faster — Saves API calls)</option>
+              </select>
+            </div>
+            <div>
+              <label class="fld">Extra Context / Real Details (Optional)</label>
+              <input type="text" id="in-notes" placeholder="e.g. Include RM14 rice shop, honest caveat for dry hair, avoid hype">
+            </div>
+          </div>
+          <div class="step-actions">
+            <button class="pill-btn primary" id="btn-gen-hooks">Generate 5 Hooks →</button>
+            <button class="pill-btn" id="btn-skip-hooks">Skip Hooks &amp; Craft Script</button>
+            <button class="pill-btn" id="btn-back-1">← Back to Story</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: 5 Hooks -->
+      <div id="step-3-wrap" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+        <div class="card-title"><strong>Step 3 · Choose 1 Hook (Trains Module Learning)</strong><span id="hooks-hint">Pick the hook that feels most human</span></div>
+        <div class="hooks-grid" id="hooks-grid"></div>
+        <div class="step-actions">
+          <button class="pill-btn primary" id="btn-craft-script">Craft Script &amp; Shot Plan →</button>
+          <button class="pill-btn" id="btn-regen-hooks">↻ Regenerate 5 Hooks</button>
+          <button class="pill-btn" id="btn-back-2">← Edit Setup</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Output (A/B Side-by-Side) -->
+      <div id="step-4-wrap" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+        <div class="card-title" style="margin-bottom:4px;">
+          <strong id="out-title">Step 4 · Live Output</strong>
+          <span id="out-badges" style="font-size:11px;color:var(--muted);"></span>
+        </div>
+        <div class="ab-grid" id="ab-grid">
+          <!-- BEFORE v2.0 -->
+          <div class="ab-col" id="col-v20">
+            <div class="ab-head">
+              <span class="ab-badge">Before · v2.0 Current</span>
+              <span class="ab-meta" id="meta-v20">—</span>
+            </div>
+            <div class="ab-field">
+              <label><span>Hook (0–3s)</span></label>
+              <textarea data-side="v20" data-fld="hook" id="v20-hook"></textarea>
+            </div>
+            <div class="ab-field">
+              <label><span>Script / Body</span><span id="v20-wc"></span></label>
+              <textarea class="tall" data-side="v20" data-fld="body" id="v20-body"></textarea>
+            </div>
+            <div class="ab-field">
+              <label><span>CTA</span></label>
+              <textarea data-side="v20" data-fld="cta" id="v20-cta"></textarea>
+            </div>
+            <div class="ab-field">
+              <label><span>Caption</span></label>
+              <textarea data-side="v20" data-fld="caption" id="v20-caption"></textarea>
+            </div>
+            <div class="shot-box">
+              <h4><span>Flat Shoot List (v2.0)</span><span id="v20-shot-count"></span></h4>
+              <ol class="flat-shots" id="v20-shots"></ol>
+            </div>
+          </div>
+
+          <!-- AFTER v2.1 -->
+          <div class="ab-col v21" id="col-v21">
+            <div class="ab-head">
+              <span class="ab-badge">After · v2.1 Human Touch</span>
+              <span class="ab-meta" id="meta-v21">—</span>
+            </div>
+            <div class="ab-field">
+              <label><span>Hook (0–3s)</span><span style="color:var(--amber);">Silent Edit Learned</span></label>
+              <textarea data-side="v21" data-fld="hook" id="v21-hook"></textarea>
+            </div>
+            <div class="ab-field">
+              <label><span>Script / Body</span><span id="v21-wc"></span></label>
+              <textarea class="tall" data-side="v21" data-fld="body" id="v21-body"></textarea>
+            </div>
+            <div class="ab-field">
+              <label><span>CTA</span></label>
+              <textarea data-side="v21" data-fld="cta" id="v21-cta"></textarea>
+            </div>
+            <div class="ab-field">
+              <label><span>Caption</span></label>
+              <textarea data-side="v21" data-fld="caption" id="v21-caption"></textarea>
+            </div>
+            <div class="shot-box">
+              <h4><span>Shot-to-Point Plan (v2.1)</span><span id="v21-shot-meta"></span></h4>
+              <div class="scene-grid" id="v21-shots"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rating-bar">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:11px;font-weight:700;color:var(--muted);">Which feels more human?</span>
+            <button class="pill-btn" data-win="v20">v2.0 Better</button>
+            <button class="pill-btn primary" data-win="v21">v2.1 Better</button>
+            <button class="pill-btn" data-win="tie">Tie</button>
+          </div>
+          <input type="text" id="run-notes" placeholder="Quick note (e.g. still slightly robotic at beat 3, too formal...)" style="max-width:340px;">
+          <button class="pill-btn" id="btn-save-note">Save Rating</button>
+        </div>
+
+        <div class="step-actions">
+          <button class="pill-btn" id="btn-edit-inputs">← Edit Topic / Setup</button>
+          <button class="pill-btn" id="btn-rerun">↻ Re-run Generation</button>
+          <button class="pill-btn primary" id="btn-another">+ New Simulation</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- API Key Modal -->
+<div class="modal-bg hidden" id="api-modal">
+  <div class="modal">
+    <h3>Gemini API Key (Device-Local Only)</h3>
+    <p>Stored strictly in <code>localStorage['thumba:gemini_api_key']</code> when available (or session memory inside sandboxed previews). Never hardcoded or sent anywhere except Google's Gemini API.</p>
+    <label class="fld">API Key</label>
+    <input type="password" id="api-key-input" placeholder="Paste your Gemini API key...">
+    <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end;">
+      <button class="pill-btn" id="btn-api-clear">Clear</button>
+      <button class="pill-btn" id="btn-api-cancel">Cancel</button>
+      <button class="pill-btn primary" id="btn-api-save">Save Key</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MODEL = 'gemini-3.5-flash-lite';
+const API_KEY_STORAGE = 'thumba:gemini_api_key';
+const SIM_STORAGE = 'thumba:ml_sim_v1';
+const POOL_PRESETS = ['Warm','Casual','Funny','Storytelling','Educational','Soft-Sell','Gen Z','Bold','Travel','Lifestyle','Affiliate'];
+
+const safeStorage = (() => {
+  const memStore = new Map();
+  let persistent = false;
+  try {
+    const t = '__humba_sim_probe__';
+    window.localStorage.setItem(t, '1');
+    window.localStorage.removeItem(t);
+    persistent = true;
+  } catch {
+    persistent = false;
+  }
+  return {
+    persistent,
+    get(k){
+      if(persistent){ try { return window.localStorage.getItem(k); } catch {} }
+      return memStore.has(k) ? memStore.get(k) : null;
+    },
+    set(k, v){
+      const val = String(v);
+      if(persistent){ try { window.localStorage.setItem(k, val); return; } catch {} }
+      memStore.set(k, val);
+    },
+    remove(k){
+      if(persistent){ try { window.localStorage.removeItem(k); return; } catch {} }
+      memStore.delete(k);
+    }
+  };
+})();
+
+const BASE_PERSONAS = {
+  affiliate: { id:'affiliate', name:'Affiliate', sub:'Links & Beg Kuning', hidden:{ Story:{selfPresence:55,relatability:85,narrativeFlow:35}, Value:{authority:35,trust:30,practicality:65}, Sell:{urgency:95,brandStructure:60,ctaDirectness:95} }, ctaStyle:'Beg Kuning / affiliate link' },
+  ugc:       { id:'ugc',       name:'UGC',       sub:'Brand-Ready Ads',    hidden:{ Story:{selfPresence:25,relatability:65,narrativeFlow:60}, Value:{authority:60,trust:35,practicality:75}, Sell:{urgency:60,brandStructure:95,ctaDirectness:85} }, ctaStyle:'Brand website / promo CTA' },
+  creator:   { id:'creator',   name:'Creator',   sub:'Story & Lifestyle',  hidden:{ Story:{selfPresence:95,relatability:95,narrativeFlow:90}, Value:{authority:40,trust:80,practicality:50}, Sell:{urgency:25,brandStructure:20,ctaDirectness:25} }, ctaStyle:'Casual comment / conversation prompt' },
+  agent:     { id:'agent',     name:'Agent',     sub:'Trust & Direct Sales',hidden:{ Story:{selfPresence:80,relatability:75,narrativeFlow:75}, Value:{authority:75,trust:95,practicality:80}, Sell:{urgency:50,brandStructure:55,ctaDirectness:75} }, ctaStyle:'DM / WhatsApp / consultation CTA' },
+  educator:  { id:'educator',  name:'Educator',  sub:'Tips & Knowledge',   hidden:{ Story:{selfPresence:35,relatability:55,narrativeFlow:50}, Value:{authority:98,trust:65,practicality:92}, Sell:{urgency:20,brandStructure:35,ctaDirectness:40} }, ctaStyle:'Save / Share / Follow for more' },
+  storyteller:{id:'storyteller',name:'Storyteller',sub:'Plot & World-Building',hidden:{Story:{selfPresence:18,relatability:88,narrativeFlow:99},Value:{authority:30,trust:45,practicality:30}, Sell:{urgency:15,brandStructure:15,ctaDirectness:15} }, ctaStyle:'Suspense twist / Part 2 cliffhanger' },
+};
+
+// Calibrated from Module Video 1 (n=27 active) & Module Video 2 (n=16)
+const V21_PERSONAS = {
+  affiliate: { ...BASE_PERSONAS.affiliate, sub:'Trust-First Affiliate (M1+M2)', hidden:{ Story:{selfPresence:30,relatability:77,narrativeFlow:70}, Value:{authority:56,trust:72,practicality:81}, Sell:{urgency:62,brandStructure:77,ctaDirectness:74} }, ctaStyle:'Soft scarcity affiliate disclaimer (natural, no yelling)' },
+  ugc:       { ...BASE_PERSONAS.ugc },
+  creator:   { ...BASE_PERSONAS.creator, hidden:{ Story:{selfPresence:86,relatability:89,narrativeFlow:82}, Value:{authority:45,trust:80,practicality:43}, Sell:{urgency:15,brandStructure:21,ctaDirectness:32} }, ctaStyle:'Casual team-question / debate prompt or seamless next-part tease' },
+  agent:     { ...BASE_PERSONAS.agent, sub:'Solo or Faceless Agent (M2)', hidden:{ Story:{selfPresence:69,relatability:82,narrativeFlow:66}, Value:{authority:74,trust:84,practicality:82}, Sell:{urgency:48,brandStructure:57,ctaDirectness:82} }, ctaStyle:'Comment-keyword funnel, free lead form, or platform-safe WhatsApp CTA' },
+  educator:  { ...BASE_PERSONAS.educator, sub:'Story-Driven Educator (M1+M2)', hidden:{ Story:{selfPresence:34,relatability:72,narrativeFlow:84}, Value:{authority:86,trust:83,practicality:75}, Sell:{urgency:37,brandStructure:54,ctaDirectness:46} }, ctaStyle:'Binary comment poll (Option A vs B) or practical Save cue' },
+  storyteller:{...BASE_PERSONAS.storyteller, hidden:{ Story:{selfPresence:46,relatability:84,narrativeFlow:86}, Value:{authority:62,trust:77,practicality:47}, Sell:{urgency:24,brandStructure:54,ctaDirectness:27} }, ctaStyle:'Callback ending / emotional reflection / Part 2 tease' },
+};
+
+const PLATFORM_PLAYBOOKS = {
+  TikTok:    { script:'TikTok: Punchy visual/spoken hook in first 1.5s, natural spoken rhythm, short sentences, proof/demo beats.', copy:'TikTok Caption: Ultra-simple 1–2 punchy human lines + natural search phrase, zero hashtag spam.' },
+  Instagram: { script:'Instagram Reels: Clean aesthetic pacing and crisp structured takeaways viewers want to Save or Share.', copy:'Instagram Caption: Scannable micro-story or 3 takeaway lines earning Saves & Shares.' },
+  Threads:   { script:'Threads: Raw, honest friend-to-friend conversational take (never stiff or salesy).', copy:'Threads Post: Casual thought-starter that sparks replies — zero hashtag stuffing.' },
+  Facebook:  { script:'Facebook: Relatable everyday storytelling with warmer context and clear practical takeaways.', copy:'Facebook Caption: Easy-to-read mini story with warm explanation and direct response CTA.' },
+};
+
+const POINT_BUDGETS = {
+  '15s':  '15s Point Budget (1–2 core points): Hook (0–2s) -> 1 crisp point -> short CTA (~30–42 words).',
+  '30s':  '30s Point Budget (3–4 points): Hook -> 3 concrete points/features + 1 takeaway -> CTA (~65–85 words).',
+  '60s':  '60s Point Budget (5–6 points): Hook -> 4–5 distinct points + 1 big-picture perspective takeaway or comparison -> CTA (~120–155 words).',
+  '90s+': '90s+ Point Budget (6–8 layered points): Hook -> relatable setup -> layered breakdown -> big-picture perspective & comparison -> natural CTA (~190–250 words).',
+};
+
+const DURATION_SEC = { '15s': 15, '30s': 30, '60s': 60, '90s+': 105 };
+
+function defaultState(){
+  return {
+    hp: {
+      account: 'personal',
+      langPreset: 'Bahasa Melayu neutral KL (standard casual, NO regional dialect)',
+      langCustom: '',
+      scope: 'local',
+      location: 'Malaysia',
+      niche: '',
+      guardrails: '',
+      persona: 'creator',
+      pool: ['Warm','Casual','Storytelling','Educational'],
+      customPool: [],
+    },
+    learning: {
+      subStatDeltas: { selfPresence:0, relatability:0, narrativeFlow:0, authority:0, trust:0, practicality:0, urgency:0, brandStructure:0, ctaDirectness:0 },
+      poolWeights: {},
+      hookVibeScores: { curiosity:0, story:0, fact:0, bold:0, value:0 },
+      depthScores: { straightforward:0, breakdown:0, perspective:0 },
+      editLessons: [],
+      completedScripts: 0,
+      totalHooksPicked: 0,
+    },
+    runs: [],
+  };
+}
+
+function normalizeDepth(v){ return v === 'holistic' ? 'perspective' : (v || 'breakdown'); }
+function normalizeDepthScores(raw){
+  const out = { straightforward:0, breakdown:0, perspective:0, ...(raw && typeof raw === 'object' ? raw : {}) };
+  if(out.holistic){
+    out.perspective = (Number(out.perspective) || 0) + (Number(out.holistic) || 0);
+    delete out.holistic;
+  }
+  return out;
+}
+
+function loadState(){
+  try {
+    const raw = safeStorage.get(SIM_STORAGE);
+    if(!raw) return defaultState();
+    const s = JSON.parse(raw);
+    const d = defaultState();
+    return {
+      hp: { ...d.hp, ...(s.hp || {}) },
+      learning: {
+        ...d.learning, ...(s.learning || {}),
+        subStatDeltas: { ...d.learning.subStatDeltas, ...(s.learning?.subStatDeltas || {}) },
+        hookVibeScores: { ...d.learning.hookVibeScores, ...(s.learning?.hookVibeScores || {}) },
+        depthScores: normalizeDepthScores(s.learning?.depthScores),
+        poolWeights: s.learning?.poolWeights || {},
+        editLessons: Array.isArray(s.learning?.editLessons) ? s.learning.editLessons : [],
+      },
+      runs: Array.isArray(s.runs) ? s.runs.map(r => r?.input ? { ...r, input: { ...r.input, depth: normalizeDepth(r.input.depth) } } : r) : [],
+    };
+  } catch { return defaultState(); }
+}
+
+let state = loadState();
+let currentStep = 1;
+let currentHooks = [];
+let selectedHookIdx = 0;
+let activeRunId = null;
+let busy = false;
+let editTimers = {};
+
+function saveState(){ safeStorage.set(SIM_STORAGE, JSON.stringify(state)); }
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => globalThis.crypto?.randomUUID?.() || `r-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
+const wc = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+const avg = o => Math.round(Object.values(o).reduce((a,b)=>a+b,0) / Object.values(o).length);
+const clamp = (v, lo=0, hi=100) => Math.max(lo, Math.min(hi, Math.round(v)));
+
+function toast(msg){
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+function setStatus(msg, isErr=false){
+  const el = $('#status-line'); el.textContent = msg || ''; el.classList.toggle('err', isErr);
+}
+
+function getApiKey(){ return String(safeStorage.get(API_KEY_STORAGE) || '').trim(); }
+function syncKeyDot(){ $('#key-dot').classList.toggle('ok', Boolean(getApiKey())); }
+
+function getEffectiveLang(){
+  return state.hp.langPreset === 'custom'
+    ? (state.hp.langCustom.trim() || 'Neutral international everyday English')
+    : state.hp.langPreset;
+}
+
+async function geminiGenerate(parts, { useSearch=false, jsonMode=false, maxTokens=2800, attempt=0 } = {}){
+  const key = getApiKey();
+  if(!key){ openApiModal(); throw new Error('Add your Gemini API key first (top-right API Key button).'); }
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`;
+  const body = { contents:[{parts}], generationConfig:{ temperature:0.75, maxOutputTokens:maxTokens } };
+  if(useSearch) body.tools = [{ google_search:{} }];
+  else if(jsonMode) body.generationConfig.responseMimeType = 'application/json';
+  const res = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+  const data = await res.json().catch(()=>null);
+  if(!res.ok){
+    if((res.status === 503 || res.status === 429) && attempt < 4){
+      const waitMs = 2000 * (attempt + 1);
+      setStatus(`Rate limit (${res.status}) — retrying in ${waitMs/1000}s...`);
+      await new Promise(r => setTimeout(r, waitMs));
+      return geminiGenerate(parts, { useSearch, jsonMode, maxTokens, attempt: attempt + 1 });
+    }
+    if(useSearch) return geminiGenerate(parts, { useSearch:false, jsonMode, maxTokens, attempt:0 });
+    throw new Error(data?.error?.message || `Gemini API status ${res.status}`);
+  }
+  const text = String(data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('') || '').trim();
+  return { text };
+}
+
+function parseJsonObj(t){
+  const c = t.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/i,'').trim();
+  const m = c.match(/\{[\s\S]*\}/);
+  if(!m) throw new Error('Unexpected JSON response from model.');
+  return JSON.parse(m[0]);
+}
+function parseJsonArr(t){
+  const c = t.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/i,'').trim();
+  const m = c.match(/\[[\s\S]*\]/);
+  if(!m) throw new Error('Unexpected JSON array from model.');
+  return JSON.parse(m[0]);
+}
+
+/* === Silent Module Learning Engine === */
+function bumpDelta(k, amt){
+  const d = state.learning.subStatDeltas;
+  d[k] = Math.max(-15, Math.min(15, (Number(d[k])||0) + amt));
+}
+function recordHookPick(vibe){
+  const lr = state.learning;
+  const vk = String(vibe||'curiosity').toLowerCase();
+  lr.hookVibeScores[vk] = (Number(lr.hookVibeScores[vk])||0) + 1;
+  lr.totalHooksPicked = (Number(lr.totalHooksPicked)||0) + 1;
+  if(vk==='story'){ bumpDelta('narrativeFlow',2); bumpDelta('relatability',1); }
+  else if(vk==='curiosity'){ bumpDelta('narrativeFlow',1); bumpDelta('authority',1); }
+  else if(vk==='fact'){ bumpDelta('authority',2); bumpDelta('trust',1); }
+  else if(vk==='bold'){ bumpDelta('urgency',2); bumpDelta('ctaDirectness',1); }
+  else { bumpDelta('practicality',2); bumpDelta('trust',1); }
+  (state.hp.pool||[]).forEach(tag => lr.poolWeights[tag] = Math.min(20, (Number(lr.poolWeights[tag])||0)+0.5));
+  saveState(); renderLearning();
+}
+function recordScriptKept(depth){
+  const lr = state.learning;
+  lr.depthScores[depth] = (Number(lr.depthScores[depth])||0) + 1;
+  lr.completedScripts = (Number(lr.completedScripts)||0) + 1;
+  (state.hp.pool||[]).forEach(tag => lr.poolWeights[tag] = Math.min(20, (Number(lr.poolWeights[tag])||0)+0.5));
+  saveState(); renderLearning();
+}
+function recordSilentEdit(run, side, fld){
+  const slot = run?.[side];
+  if(!slot?.aiSnapshot) return;
+  const orig = String(slot.aiSnapshot[fld]||'').trim();
+  const cur = String(slot.script[fld]||'').trim();
+  if(!orig || orig===cur || Math.abs(orig.length - cur.length) < 8) return;
+  const tk = `${run.id}:${side}:${fld}`;
+  clearTimeout(editTimers[tk]);
+  editTimers[tk] = setTimeout(() => {
+    let lesson = '';
+    if(cur.length < orig.length * 0.78){
+      lesson = `Prefers tighter ${fld} (cut ~${Math.round((1 - cur.length/orig.length)*100)}%)`;
+      if(fld==='body') bumpDelta('practicality',1);
+      if(fld==='cta') bumpDelta('ctaDirectness',1);
+    } else if(cur.length > orig.length * 1.25){
+      lesson = `Prefers richer ${fld} (+more context/detail)`;
+      if(fld==='body') bumpDelta('narrativeFlow',1);
+    } else {
+      lesson = `Edited ${fld} style: "${cur.split(/\n/)[0].slice(0,60)}"`;
+    }
+    state.learning.editLessons = [lesson, ...state.learning.editLessons.filter(x=>x!==lesson)].slice(0,6);
+    saveState(); renderLearning();
+    toast('Silent Module Learning captured edit lesson');
+  }, 900);
+}
+function learningPromptBlock(){
+  const lr = state.learning;
+  if(!lr.completedScripts && !lr.totalHooksPicked && !lr.editLessons.length) return 'New session — learning from upcoming hook picks & silent edits.';
+  const topPool = Object.entries(lr.poolWeights).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k])=>k);
+  const topHook = Object.entries(lr.hookVibeScores).sort((a,b)=>b[1]-a[1]).find(([,v])=>v>0);
+  const topDepth = Object.entries(lr.depthScores).sort((a,b)=>b[1]-a[1]).find(([,v])=>v>0);
+  const lines = [`- Matured Scripts: ${lr.completedScripts} | Hooks Picked: ${lr.totalHooksPicked}`];
+  if(topHook) lines.push(`- Favorite Hook Vibe: ${topHook[0]} (${topHook[1]} picks)`);
+  if(topDepth) lines.push(`- Preferred Content Depth: ${topDepth[0]}`);
+  if(topPool.length) lines.push(`- Strongest Gene Pool Weights: ${topPool.join(', ')}`);
+  if(lr.editLessons.length) lines.push(`- Silent Edit Lessons (follow closely): ${lr.editLessons.join(' | ')}`);
+  return lines.join('\n');
+}
+
+function buildPersonaBlock(personaMap){
+  if(state.hp.account !== 'personal'){
+    const role = state.hp.account === 'company-staff' ? 'Staff / Team' : 'Owner / Founder';
+    return `- COMPANY ACCOUNT (POV: "We / Kami", Role: ${role}) — no Personal Persona card.`;
+  }
+  const p = personaMap[state.hp.persona] || personaMap.creator;
+  const h = p.hidden;
+  const d = state.learning.subStatDeltas;
+  const sp=clamp(h.Story.selfPresence+(d.selfPresence||0)), rl=clamp(h.Story.relatability+(d.relatability||0)), nf=clamp(h.Story.narrativeFlow+(d.narrativeFlow||0));
+  const au=clamp(h.Value.authority+(d.authority||0)), tr=clamp(h.Value.trust+(d.trust||0)), pr=clamp(h.Value.practicality+(d.practicality||0));
+  const ur=clamp(h.Sell.urgency+(d.urgency||0)), bs=clamp(h.Sell.brandStructure+(d.brandStructure||0)), cd=clamp(h.Sell.ctaDirectness+(d.ctaDirectness||0));
+  return `- Active Personal Persona: ${p.name} (${p.sub})
+- Effective 9 Hidden Sub-Stats (0-100, base + Module Learning deltas):
+  · Story=${Math.round((sp+rl+nf)/3)} [Self-Presence:${sp}, Relatability:${rl}, NarrativeFlow:${nf}]
+  · Value=${Math.round((au+tr+pr)/3)} [Authority:${au}, Trust:${tr}, Practicality:${pr}]
+  · Sell=${Math.round((ur+bs+cd)/3)} [Urgency:${ur}, BrandStructure:${bs}, CTADirectness:${cd}]
+- Persona CTA Signature: ${p.ctaStyle}`;
+}
+
+function getFormInput(){
+  return {
+    topic: $('#in-topic').value.trim(),
+    isReview: $('#in-is-review').value === 'yes',
+    productName: $('#in-product').value.trim(),
+    placement: $('#in-placement').value,
+    platform: $('#in-platform').value,
+    depth: $('#in-depth').value,
+    duration: $('#in-duration').value,
+    style: $('#in-style').value,
+    mode: $('#in-mode').value,
+    notes: $('#in-notes').value.trim(),
+  };
+}
+
+function getV21Archetype(inp){
+  const p = state.hp.persona;
+  if(inp.isReview && (inp.placement === 'middle' || inp.placement === 'end')){
+    return 'Edu-Affiliate / Trust-First Mid-Pivot: DO NOT name the product before ~40% of the body! Spend the opening 40% explaining the real everyday problem or root cause -> pivot organically into the product -> include 1 candid caveat/limitation to build trust -> close with a soft, zero-hype CTA.';
+  }
+  if((inp.depth === 'perspective' || inp.depth === 'holistic') && (inp.duration === '60s' || inp.duration === '90s+')){
+    return 'Mystery-Lock Perspective Explainer: Open with a relatable everyday contrast -> hold the sharpest point to the end using a progress-lock cue (e.g., ① ② ③ 🔒④) -> contrast before vs today -> close with a simple Binary Poll CTA (Option A vs Option B).';
+  }
+  if(p === 'creator'){
+    return 'Cold-Open Story/Vlog Breakdown: Start with a 2s climax/reaction teaser -> rewind chronologically -> include concrete lived micro-observations (realistic hiccups, timing, or numbers — NO brochure praise) -> end with a warm question or next-part tease.';
+  }
+  if(p === 'agent'){
+    return 'Trust-First Advisor: Lead with a clear everyday misconception or relatable stake -> ground points simply -> close with a low-pressure comment-keyword, free guide, or platform-safe contact CTA.';
+  }
+  if(p === 'storyteller'){
+    return 'Act-Based Narrative Arc: Crisp 1-sentence premise -> escalating tension -> recurring motif or callback line -> memorable full-circle closing.';
+  }
+  return 'Human-Touch Structured Breakdown: Lead with an immediate relatable hook -> crisp distinct points paired with concrete everyday examples -> 1 honest caveat -> natural low-pressure CTA.';
+}
+
+function getV21ShotRule(inp){
+  if(inp.style === 'Visual + Text') return '1 shot = 1 point rhythm (or dual-layer caption beats). Suggest 4–6 scenes and 10–14 concise shots matching each visual beat.';
+  if(inp.duration === '15s') return 'Target 2–3 scenes, 5–7 crisp fast shots (~2–3s/shot).';
+  if(inp.duration === '30s') return 'Target 3–4 scenes, 7–9 purposeful shots (~3.5–4s/shot).';
+  if(inp.duration === '90s+') return 'Target 4–6 scenes, 11–14 shots (~7–9s/beat) mixing talking head/host with visual proof, data/UI cards, and reaction beats.';
+  return 'Target 4–5 scenes, 11–13 shots (~4.5–5.5s/shot). Give 2–3 concrete framing/proof/sensory shots per key script beat.';
+}
+
+function buildHooksPrompt(inp){
+  const lang = getEffectiveLang();
+  const pb = PLATFORM_PLAYBOOKS[inp.platform] || PLATFORM_PLAYBOOKS.TikTok;
+  return `You are +humba's Hook Architect. Craft 5 DISTINCT scroll-stopping opening hooks (0–3s).
+LANGUAGE RULE (STRICT): Write STRICTLY in "${lang}". Never inject unrequested regional dialects or random non-Latin/CJK characters.
+${buildPersonaBlock(V21_PERSONAS)}
+- Gene Pool: ${(state.hp.pool||[]).join(', ')}
+- Niche: ${state.hp.niche || 'General'} | Audience: ${state.hp.scope==='global'?'Global':`Local (${state.hp.location||'Malaysia'})`}
+${state.hp.guardrails ? `- GUARDRAILS (DO NOT SAY): ${state.hp.guardrails}` : ''}
+- Learned Preferences:\n${learningPromptBlock()}
+- Platform: ${pb.script}
+- Topic / Idea: "${inp.topic}"
+${inp.isReview && inp.productName ? `- Product: "${inp.productName}" (placement: ${inp.placement})` : ''}
+${inp.notes ? `- Extra Details: "${inp.notes}"` : ''}
+
+Return ONLY a valid JSON array of 5 hooks:
+[
+  {"vibe":"curiosity","label":"Curiosity Question","text":"..."},
+  {"vibe":"story","label":"Story / Moment","text":"..."},
+  {"vibe":"fact","label":"Punchy Fact / Contrast","text":"..."},
+  {"vibe":"bold","label":"Hot Take / Myth Bust","text":"..."},
+  {"vibe":"value","label":"Direct Takeaway","text":"..."}
+]`;
+}
+
+function buildBeforeScriptPrompt(inp, chosenHook){
+  const lang = getEffectiveLang();
+  const pb = PLATFORM_PLAYBOOKS[inp.platform] || PLATFORM_PLAYBOOKS.TikTok;
+  const styleRule = inp.style === 'On Camera: Bullet Points'
+    ? 'FORMAT: Ultra-short talking-cue bullet points starting with "• ".'
+    : (inp.style === 'Visual + Text' ? 'FORMAT: Concise Visual Beats paired with On-Screen Text Overlays.' : 'FORMAT: Full word-for-word spoken script ready to read aloud.');
+  const revRule = inp.isReview
+    ? `REVIEW / PROMO (${inp.placement.toUpperCase()}): Feature "${inp.productName||'the product'}".`
+    : 'Normal non-promotional content.';
+  return `You are +humba's creative research & scripting partner.
+LANGUAGE RULE (CRITICAL): Write ALL outputs strictly in "${lang}" with natural speaking rhythm.
+${buildPersonaBlock(BASE_PERSONAS)}
+- Niche: ${state.hp.niche || 'General'} | Audience: ${state.hp.scope==='global'?'Global':`Local (${state.hp.location||'Malaysia'})`}
+- Gene Pool: ${(state.hp.pool||[]).join(', ')}
+${state.hp.guardrails ? `- GUARDRAILS: ${state.hp.guardrails}` : ''}
+SILENT MODULE LEARNING PROFILE:
+${learningPromptBlock()}
+- ${POINT_BUDGETS[inp.duration]}
+- Content Depth: ${inp.depth}
+- ${styleRule}
+- ${pb.script}
+- ${pb.copy}
+- Topic: "${inp.topic}"
+${chosenHook ? `- LOCKED CHOSEN HOOK: "${chosenHook.text}" [${chosenHook.vibe}]` : ''}
+${inp.notes ? `- Extra Direction: "${inp.notes}"` : ''}
+- ${revRule}
+
+Return ONLY valid JSON:
+{"hook":"...","body":"...(use \\n\\n between beats)","cta":"...","caption":"..."}`;
+}
+
+function buildAfterScriptPrompt(inp, chosenHook){
+  const lang = getEffectiveLang();
+  const pb = PLATFORM_PLAYBOOKS[inp.platform] || PLATFORM_PLAYBOOKS.TikTok;
+  const styleRule = inp.style === 'On Camera: Bullet Points'
+    ? 'FORMAT: Ultra-short ~5-word natural talking-cue bullets starting with "• ".'
+    : (inp.style === 'Visual + Text' ? 'FORMAT: Concise Visual Beats paired with natural On-Screen Text (dual-layer narrator + dialogue cue when helpful).' : 'FORMAT: Natural word-for-word spoken script ready to read aloud, with light [visual/UI cue] markers in brackets.');
+  const isDeferredPivot = inp.isReview && (inp.placement === 'middle' || inp.placement === 'end');
+  return `You are +humba's creative scripting partner using Module Learning v2.1 (Universal Human-Touch Mechanics learned from real-world short-form videos).
+LANGUAGE & REGISTER RULE (CRITICAL — INTERNATIONAL APP):
+- Write ALL outputs STRICTLY in "${lang}".
+- Do NOT bleed regional slang/dialects (e.g., no Kedah/Kelantanese slang in neutral KL BM, no Malaysian/Singlish slang in neutral US/Intl English) unless explicitly requested in the language setting above.
+- Do NOT insert any random foreign or CJK characters inside Latin-script text.
+${buildPersonaBlock(V21_PERSONAS)}
+- Niche: ${state.hp.niche || 'General'} | Audience: ${state.hp.scope==='global'?'Global':`Local (${state.hp.location||'Malaysia'})`}
+- Gene Pool: ${(state.hp.pool||[]).join(', ')}
+${state.hp.guardrails ? `- GUARDRAILS (DO NOT SAY): ${state.hp.guardrails}` : ''}
+SILENT MODULE LEARNING PROFILE:
+${learningPromptBlock()}
+
+HUMAN TOUCH & ANTI-CLICHÉ GUARDRAILS:
+- Avoid stiff AI clichés ("Stop scroll!", "In conclusion,", "Pertama, Kedua, Ketiga,", "Kesimpulannya,", "memang berbaloi", "sangat sedap dan berpatutan", "Don't wait! Grab now!").
+- Use concrete everyday observations, realistic timing/trade-offs, and short natural spoken sentences with breath pauses.
+- Include at least 1 candid caveat, limitation, or small imperfect moment to earn genuine trust.
+${isDeferredPivot ? `- TRUE DEFERRED PIVOT: Do NOT mention "${inp.productName||'the product'}" in the first 40% of the script body.` : ''}
+
+RECOMMENDED STRUCTURAL BEAT-MAP:
+- ${getV21Archetype(inp)}
+
+SETTINGS:
+- ${POINT_BUDGETS[inp.duration]}
+- Content Depth: ${inp.depth}
+- ${styleRule}
+- ${pb.script}
+- ${pb.copy}
+- Topic: "${inp.topic}"
+${chosenHook ? `- LOCKED CHOSEN HOOK: "${chosenHook.text}" [${chosenHook.vibe}]` : ''}
+${inp.notes ? `- Extra Details / Direction: "${inp.notes}"` : ''}
+${inp.isReview && inp.productName ? `- Featured Product: "${inp.productName}" (placement: ${inp.placement})` : ''}
+
+Return ONLY valid JSON:
+{"hook":"...","body":"...(use \\n\\n between beats)","cta":"...","caption":"..."}`;
+}
+
+function buildBeforeShootPrompt(inp, s){
+  return `You are +humba's Solo Shoot Director. Build a practical solo shotlist matching this script:
+- Topic: "${inp.topic}" | ${inp.platform} · ${inp.duration} · ${inp.style}
+- Hook: "${s.hook}"
+- Script:\n"""\n${s.body}\n"""
+- CTA: "${s.cta}"
+- Language: ${getEffectiveLang()}
+Break into 4 to 8 clear camera shots in story order.
+Return ONLY a JSON array: ["Shot 1: ...", "Shot 2: ..."]`;
+}
+
+function buildAfterShootPrompt(inp, s){
+  return `You are +humba's Solo Shoot & Retention Director (Shot-to-Point Density Engine).
+Build a scene-grouped, solo-filmable shotlist strictly matching this script:
+- Topic: "${inp.topic}" | ${inp.platform} · ${inp.duration} · ${inp.style}
+- Hook: "${s.hook}"
+- Script:\n"""\n${s.body}\n"""
+- CTA: "${s.cta}"
+- Language: ${getEffectiveLang()} (no stray foreign/CJK characters)
+- ${getV21ShotRule(inp)}
+Write crisp, visual action/framing directions (do NOT copy-paste entire spoken paragraphs into each shot).
+Return ONLY valid JSON:
+{"rhythm_label":"short label","scenes":[{"scene":"Scene 1 — Hook (0–3s)","shots":["framing/action cue","..."]}]}`;
+}
+
+/* === Render Functions === */
+function renderProfile(){
+  $('#hp-account').value = state.hp.account;
+  $('#hp-lang-preset').value = state.hp.langPreset;
+  $('#hp-lang-custom-wrap').classList.toggle('hidden', state.hp.langPreset !== 'custom');
+  $('#hp-lang-custom').value = state.hp.langCustom;
+  $('#hp-scope').value = state.hp.scope;
+  $('#hp-location').value = state.hp.location;
+  $('#hp-niche').value = state.hp.niche;
+  $('#hp-guardrails').value = state.hp.guardrails;
+  $('#active-lang-banner').innerHTML = `<strong>Active Language / Register:</strong> ${esc(getEffectiveLang())} · <strong>Audience:</strong> ${state.hp.scope==='global'?'Global':esc(state.hp.location||'Local')} (module videos influence <em>structure only</em>, never dialect).`;
+
+  const pWrap = $('#hp-persona-chips');
+  pWrap.innerHTML = Object.values(BASE_PERSONAS).map(p =>
+    `<button type="button" class="chip persona ${state.hp.persona===p.id?'on':''}" data-persona="${p.id}">${esc(p.name)}</button>`
+  ).join('');
+  const allTags = [...new Set([...POOL_PRESETS, ...(state.hp.customPool||[])])];
+  const active = new Set(state.hp.pool||[]);
+  $('#hp-pool-chips').innerHTML = allTags.map(t =>
+    `<button type="button" class="chip ${active.has(t)?'on':''}" data-pool="${esc(t)}">${esc(t)}</button>`
+  ).join('');
+}
+
+function renderLearning(){
+  const lr = state.learning;
+  $('#lr-scripts').textContent = lr.completedScripts || 0;
+  $('#lr-hooks').textContent = lr.totalHooksPicked || 0;
+  const th = Object.entries(lr.hookVibeScores).sort((a,b)=>b[1]-a[1]).find(([,v])=>v>0);
+  const td = Object.entries(lr.depthScores).sort((a,b)=>b[1]-a[1]).find(([,v])=>v>0);
+  $('#lr-top-hook').textContent = th ? `${th[0]} (${th[1]})` : '—';
+  $('#lr-top-depth').textContent = td ? `${td[0]} (${td[1]})` : '—';
+  $('#lr-deltas').innerHTML = Object.entries(lr.subStatDeltas).map(([k,v]) =>
+    `<span class="delta-chip ${v>0?'pos':v<0?'neg':''}">${esc(k.replace(/[A-Z]/g,m=>' '+m[0]))}: ${v>0?'+':''}${v}</span>`
+  ).join('');
+  const lBox = $('#lr-lessons');
+  if(!lr.editLessons.length){
+    lBox.innerHTML = `<div style="font-size:11px;color:var(--muted);margin-top:3px;">Edit any generated script field to trigger silent learning.</div>`;
+  } else {
+    lBox.innerHTML = lr.editLessons.map((txt, i) =>
+      `<div class="lesson-row"><span>${esc(txt)}</span><button data-del-lesson="${i}" title="Remove lesson">×</button></div>`
+    ).join('');
+  }
+}
+
+function renderHistory(){
+  $('#hist-count').textContent = `${state.runs.length} run${state.runs.length===1?'':'s'}`;
+  const box = $('#hist-list');
+  if(!state.runs.length){
+    box.innerHTML = `<div style="font-size:11.5px;color:var(--muted);">No simulations saved yet. Run one on the right →</div>`;
+    return;
+  }
+  box.innerHTML = state.runs.map(r => {
+    const winTag = r.winner==='v21' ? `<span class="tag win-v21">v2.1 ✓</span>` : r.winner==='v20' ? `<span class="tag win-v20">v2.0 ✓</span>` : r.winner==='tie' ? `<span class="tag win-tie">Tie</span>` : '';
+    return `<div class="hist-item ${r.id===activeRunId?'active':''}" data-open-run="${r.id}">
+      <div class="hist-top"><span class="hist-title">${esc(r.input.topic)}</span><button class="hist-del" data-del-run="${r.id}" title="Delete">×</button></div>
+      <div class="hist-meta"><span>${esc(r.input.platform)}</span>·<span>${esc(r.input.duration)}</span>·<span>${esc(r.input.depth)}</span>${winTag}</div>
+    </div>`;
+  }).join('');
+}
+
+function setStep(n){
+  currentStep = n;
+  const labels = {1:'Step 1 · Story / Idea', 2:'Step 2 · Setup', 3:'Step 3 · 5 Hooks', 4:'Step 4 · Script & Shot Plan'};
+  $('#step-label').textContent = labels[n] || '';
+  document.querySelectorAll('#step-dots .dot').forEach(d => {
+    const s = Number(d.dataset.step);
+    d.classList.toggle('active', s === n);
+    d.classList.toggle('done', s < n);
+  });
+  $('#step-1-2-wrap').classList.toggle('hidden', n >= 3);
+  $('#step-2').classList.toggle('hidden', n !== 2);
+  $('#step-3-wrap').classList.toggle('hidden', n !== 3);
+  $('#step-4-wrap').classList.toggle('hidden', n !== 4);
+}
+
+function renderHooks(){
+  $('#hooks-grid').innerHTML = currentHooks.map((h, i) => `
+    <button type="button" class="hook-opt ${i===selectedHookIdx?'selected':''}" data-pick-hook="${i}">
+      <div class="hook-vibe">${esc(h.label || h.vibe)}</div>
+      <div class="hook-txt">${esc(h.text)}</div>
+    </button>
+  `).join('');
+}
+
+function renderRunOutput(run){
+  if(!run) return;
+  activeRunId = run.id;
+  $('#out-title').textContent = run.input.topic;
+  $('#out-badges').textContent = `${run.input.platform} · ${run.input.duration} · ${run.input.depth} · ${run.input.style} · ${run.lang}`;
+  const isAB = Boolean(run.v20 && run.v21);
+  $('#ab-grid').classList.toggle('single', !isAB);
+  $('#col-v20').classList.toggle('hidden', !run.v20);
+  if(run.v20){
+    const s = run.v20.script;
+    $('#v20-hook').value = s.hook || '';
+    $('#v20-body').value = s.body || '';
+    $('#v20-cta').value = s.cta || '';
+    $('#v20-caption').value = s.caption || '';
+    const words = wc(s.body);
+    $('#v20-wc').textContent = `${words} words`;
+    $('#meta-v20').textContent = `${words} words · ${(run.v20.shots||[]).length} shots`;
+    $('#v20-shot-count').textContent = `${(run.v20.shots||[]).length} shots`;
+    $('#v20-shots').innerHTML = (run.v20.shots||[]).map(x => `<li>${esc(x)}</li>`).join('');
+  }
+  if(run.v21){
+    const s = run.v21.script;
+    $('#v21-hook').value = s.hook || '';
+    $('#v21-body').value = s.body || '';
+    $('#v21-cta').value = s.cta || '';
+    $('#v21-caption').value = s.caption || '';
+    const words = wc(s.body);
+    $('#v21-wc').textContent = `${words} words`;
+    const scenes = run.v21.shotPlan?.scenes || [];
+    const totalShots = scenes.reduce((a, sc) => a + (sc.shots?.length || 0), 0);
+    const durSec = DURATION_SEC[run.input.duration] || 60;
+    const avgSec = totalShots ? (durSec / totalShots).toFixed(1) + 's' : '—';
+    $('#meta-v21').textContent = `${words} words · ${scenes.length} scenes / ${totalShots} shots (~${avgSec}/shot)`;
+    $('#v21-shot-meta').textContent = `${run.v21.shotPlan?.rhythm_label || ''} · ~${avgSec}/shot`;
+    $('#v21-shots').innerHTML = scenes.map(sc => `
+      <div class="scene-card">
+        <div class="scene-title"><span>${esc(sc.scene)}</span><span>${(sc.shots||[]).length} shots</span></div>
+        <ul>${(sc.shots||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      </div>
+    `).join('');
+  }
+  $('#run-notes').value = run.notes || '';
+  document.querySelectorAll('[data-win]').forEach(b => b.classList.toggle('amber', b.dataset.win === run.winner));
+  renderHistory();
+  setStep(4);
+}
+
+/* === Actions === */
+async function runGenerateHooks(){
+  const inp = getFormInput();
+  if(!inp.topic){ toast('Enter a video topic or story first.'); $('#in-topic').focus(); return; }
+  if(busy) return;
+  busy = true; setStatus('Generating 5 distinct hooks...');
+  try {
+    const { text } = await geminiGenerate([{ text: buildHooksPrompt(inp) }], { useSearch:false, jsonMode:true, maxTokens:950 });
+    const arr = parseJsonArr(text);
+    currentHooks = arr.slice(0,5).map((h,i) => ({
+      vibe: String(h?.vibe || ['curiosity','story','fact','bold','value'][i]).toLowerCase(),
+      label: String(h?.label || `Option ${i+1}`).trim(),
+      text: String(h?.text || '').trim(),
+    })).filter(h => h.text);
+    selectedHookIdx = 0;
+    renderHooks();
+    setStep(3);
+    setStatus('5 hooks ready — pick one to train Module Learning.');
+  } catch(err){
+    setStatus(err.message, true); toast(err.message);
+  } finally { busy = false; }
+}
+
+async function runCraftScript(skipHook=false){
+  const inp = getFormInput();
+  if(!inp.topic){ toast('Enter a video topic or story first.'); return; }
+  if(busy) return;
+  const chosenHook = skipHook ? null : (currentHooks[selectedHookIdx] || null);
+  busy = true;
+  try {
+    let v20 = null, v21 = null;
+    if(inp.mode === 'ab'){
+      setStatus('1/4 Generating v2.0 (Current) script...');
+      const bS = parseJsonObj((await geminiGenerate([{ text: buildBeforeScriptPrompt(inp, chosenHook) }], { useSearch:true, jsonMode:true, maxTokens:2800 })).text);
+      setStatus('2/4 Generating v2.0 flat shot list...');
+      const bSh = parseJsonArr((await geminiGenerate([{ text: buildBeforeShootPrompt(inp, bS) }], { useSearch:false, jsonMode:true, maxTokens:1000 })).text);
+      v20 = { script: bS, aiSnapshot: { ...bS }, shots: bSh };
+
+      setStatus('3/4 Generating v2.1 (Human Touch) script...');
+      const aS = parseJsonObj((await geminiGenerate([{ text: buildAfterScriptPrompt(inp, chosenHook) }], { useSearch:true, jsonMode:true, maxTokens:2800 })).text);
+      setStatus('4/4 Generating v2.1 Shot-to-Point plan...');
+      const aSh = parseJsonObj((await geminiGenerate([{ text: buildAfterShootPrompt(inp, aS) }], { useSearch:false, jsonMode:true, maxTokens:1400 })).text);
+      v21 = { script: aS, aiSnapshot: { ...aS }, shotPlan: aSh };
+    } else {
+      setStatus('1/2 Generating v2.1 (Human Touch) script...');
+      const aS = parseJsonObj((await geminiGenerate([{ text: buildAfterScriptPrompt(inp, chosenHook) }], { useSearch:true, jsonMode:true, maxTokens:2800 })).text);
+      setStatus('2/2 Generating v2.1 Shot-to-Point plan...');
+      const aSh = parseJsonObj((await geminiGenerate([{ text: buildAfterShootPrompt(inp, aS) }], { useSearch:false, jsonMode:true, maxTokens:1400 })).text);
+      v21 = { script: aS, aiSnapshot: { ...aS }, shotPlan: aSh };
+    }
+    const run = {
+      id: uid(),
+      createdAt: new Date().toISOString(),
+      model: MODEL,
+      lang: getEffectiveLang(),
+      persona: state.hp.persona,
+      input: inp,
+      chosenHook,
+      v20, v21,
+      winner: '', notes: '',
+    };
+    state.runs.unshift(run);
+    recordScriptKept(inp.depth);
+    renderRunOutput(run);
+    setStatus(safeStorage.persistent
+      ? 'Saved to localStorage! Edit any line to train Silent Learning.'
+      : 'Saved in session memory (Export JSON or open localhost:8765 for permanent save).');
+    toast('Live simulation saved!');
+  } catch(err){
+    setStatus(err.message, true); toast(err.message);
+  } finally { busy = false; }
+}
+
+function openApiModal(){
+  $('#api-key-input').value = getApiKey();
+  $('#api-modal').classList.remove('hidden');
+}
+
+/* === Event Wiring === */
+document.addEventListener('click', e => {
+  const personaBtn = e.target.closest('[data-persona]');
+  if(personaBtn){ state.hp.persona = personaBtn.dataset.persona; saveState(); renderProfile(); return; }
+  const poolBtn = e.target.closest('[data-pool]');
+  if(poolBtn){
+    const tag = poolBtn.dataset.pool;
+    const set = new Set(state.hp.pool||[]);
+    set.has(tag) ? set.delete(tag) : set.add(tag);
+    state.hp.pool = [...set]; saveState(); renderProfile(); return;
+  }
+  const hookBtn = e.target.closest('[data-pick-hook]');
+  if(hookBtn){
+    selectedHookIdx = Number(hookBtn.dataset.pickHook);
+    const h = currentHooks[selectedHookIdx];
+    if(h) recordHookPick(h.vibe);
+    renderHooks();
+    toast(`Hook picked (${h?.vibe}) → Module Learning updated`);
+    return;
+  }
+  const delLesson = e.target.closest('[data-del-lesson]');
+  if(delLesson){
+    state.learning.editLessons.splice(Number(delLesson.dataset.delLesson), 1);
+    saveState(); renderLearning(); return;
+  }
+  const delRun = e.target.closest('[data-del-run]');
+  if(delRun){
+    e.stopPropagation();
+    const id = delRun.dataset.delRun;
+    state.runs = state.runs.filter(r => r.id !== id);
+    if(activeRunId === id){ activeRunId = null; setStep(1); }
+    saveState(); renderHistory(); return;
+  }
+  const openRun = e.target.closest('[data-open-run]');
+  if(openRun){
+    const found = state.runs.find(r => r.id === openRun.dataset.openRun);
+    if(found){
+      $('#in-topic').value = found.input.topic;
+      $('#in-is-review').value = found.input.isReview ? 'yes' : 'no';
+      $('#in-product').value = found.input.productName || '';
+      $('#in-placement').value = found.input.placement || 'middle';
+      $('#in-platform').value = found.input.platform;
+      $('#in-depth').value = normalizeDepth(found.input.depth);
+      $('#in-duration').value = found.input.duration;
+      $('#in-style').value = found.input.style;
+      $('#in-mode').value = found.input.mode || 'ab';
+      $('#in-notes').value = found.input.notes || '';
+      syncReviewFields();
+      renderRunOutput(found);
+    }
+    return;
+  }
+  const winBtn = e.target.closest('[data-win]');
+  if(winBtn && activeRunId){
+    const run = state.runs.find(r => r.id === activeRunId);
+    if(run){ run.winner = winBtn.dataset.win; saveState(); renderRunOutput(run); toast(`Saved rating: ${run.winner}`); }
+    return;
+  }
+  const dot = e.target.closest('#step-dots .dot');
+  if(dot){
+    const s = Number(dot.dataset.step);
+    if(s <= 2 || (s===3 && currentHooks.length) || (s===4 && activeRunId)) setStep(s);
+    return;
+  }
+});
+
+function syncReviewFields(){
+  const show = $('#in-is-review').value === 'yes';
+  $('#wrap-product').classList.toggle('hidden', !show);
+  $('#wrap-placement').classList.toggle('hidden', !show);
+}
+
+['hp-account','hp-lang-preset','hp-scope'].forEach(id => {
+  $('#'+id).addEventListener('change', () => {
+    state.hp.account = $('#hp-account').value;
+    state.hp.langPreset = $('#hp-lang-preset').value;
+    state.hp.scope = $('#hp-scope').value;
+    saveState(); renderProfile();
+  });
+});
+['hp-lang-custom','hp-location','hp-niche','hp-guardrails'].forEach(id => {
+  $('#'+id).addEventListener('input', () => {
+    state.hp.langCustom = $('#hp-lang-custom').value;
+    state.hp.location = $('#hp-location').value;
+    state.hp.niche = $('#hp-niche').value;
+    state.hp.guardrails = $('#hp-guardrails').value;
+    saveState();
+    $('#active-lang-banner').innerHTML = `<strong>Active Language / Register:</strong> ${esc(getEffectiveLang())} · <strong>Audience:</strong> ${state.hp.scope==='global'?'Global':esc(state.hp.location||'Local')} (module videos influence <em>structure only</em>, never dialect).`;
+  });
+});
+
+$('#btn-add-pool').addEventListener('click', () => {
+  const val = $('#hp-pool-add').value.trim();
+  if(!val) return;
+  if(!state.hp.customPool.includes(val) && !POOL_PRESETS.includes(val)) state.hp.customPool.push(val);
+  if(!state.hp.pool.includes(val)) state.hp.pool.push(val);
+  $('#hp-pool-add').value = ''; saveState(); renderProfile();
+});
+$('#btn-toggle-hp').addEventListener('click', () => {
+  const hide = !$('#hp-body').classList.toggle('hidden');
+  $('#btn-toggle-hp').textContent = hide ? 'Hide' : 'Show';
+});
+$('#in-is-review').addEventListener('change', syncReviewFields);
+$('#btn-to-setup').addEventListener('click', () => setStep(2));
+$('#btn-back-1').addEventListener('click', () => setStep(1));
+$('#btn-back-2').addEventListener('click', () => setStep(2));
+$('#btn-to-hooks-fast').addEventListener('click', runGenerateHooks);
+$('#btn-gen-hooks').addEventListener('click', runGenerateHooks);
+$('#btn-regen-hooks').addEventListener('click', runGenerateHooks);
+$('#btn-craft-script').addEventListener('click', () => runCraftScript(false));
+$('#btn-skip-hooks').addEventListener('click', () => runCraftScript(true));
+$('#btn-edit-inputs').addEventListener('click', () => setStep(2));
+$('#btn-rerun').addEventListener('click', () => runCraftScript(false));
+$('#btn-new-run').addEventListener('click', () => { activeRunId=null; currentHooks=[]; $('#in-topic').value=''; $('#in-notes').value=''; setStatus(''); setStep(1); $('#in-topic').focus(); });
+$('#btn-another').addEventListener('click', () => $('#btn-new-run').click());
+$('#btn-save-note').addEventListener('click', () => {
+  const run = state.runs.find(r => r.id === activeRunId);
+  if(!run) return;
+  run.notes = $('#run-notes').value.trim(); saveState(); renderHistory(); toast('Note saved!');
+});
+$('#btn-reset-lr').addEventListener('click', () => {
+  if(!confirm('Reset all learned hook picks, sub-stat deltas & edit lessons in this simulator? (Saved runs stay intact.)')) return;
+  state.learning = defaultState().learning; saveState(); renderLearning(); toast('Learning reset.');
+});
+$('#btn-print').addEventListener('click', () => {
+  if(!activeRunId){ toast('Open or run a simulation first to print PDF.'); return; }
+  window.print();
+});
+$('#btn-export').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=u; a.download=`humba-ml-sim-${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(u), 4000); toast('Simulator JSON exported.');
+});
+
+$('#btn-import').addEventListener('click', () => $('#import-file').click());
+$('#import-file').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if(!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if(!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON structure.');
+    const d = defaultState();
+    state = {
+      hp: { ...d.hp, ...(parsed.hp && typeof parsed.hp === 'object' ? parsed.hp : {}) },
+      learning: {
+        ...d.learning,
+        ...(parsed.learning && typeof parsed.learning === 'object' ? parsed.learning : {}),
+        subStatDeltas: { ...d.learning.subStatDeltas, ...(parsed.learning?.subStatDeltas || {}) },
+        hookVibeScores: { ...d.learning.hookVibeScores, ...(parsed.learning?.hookVibeScores || {}) },
+        depthScores: normalizeDepthScores(parsed.learning?.depthScores),
+        poolWeights: parsed.learning?.poolWeights && typeof parsed.learning.poolWeights === 'object' ? parsed.learning.poolWeights : {},
+        editLessons: Array.isArray(parsed.learning?.editLessons) ? parsed.learning.editLessons : [],
+      },
+      runs: Array.isArray(parsed.runs) ? parsed.runs.map(r => r?.input ? { ...r, input: { ...r.input, depth: normalizeDepth(r.input.depth) } } : r) : [],
+    };
+    activeRunId = state.runs[0]?.id || null;
+    saveState();
+    renderProfile();
+    renderLearning();
+    renderHistory();
+    if(activeRunId) renderRunOutput(state.runs[0]);
+    else setStep(1);
+    toast(`Imported ${state.runs.length} run${state.runs.length===1?'':'s'}!`);
+  } catch(err){
+    toast(`Import failed: ${err.message}`);
+  }
+});
+
+document.addEventListener('input', e => {
+  if(e.target.dataset.side && e.target.dataset.fld && activeRunId){
+    const run = state.runs.find(r => r.id === activeRunId);
+    const { side, fld } = e.target.dataset;
+    if(run?.[side]?.script){
+      run[side].script[fld] = e.target.value;
+      if(fld === 'body') $('#'+side+'-wc').textContent = `${wc(e.target.value)} words`;
+      saveState();
+      recordSilentEdit(run, side, fld);
+    }
+  }
+});
+
+$('#btn-api-modal').addEventListener('click', openApiModal);
+$('#btn-api-cancel').addEventListener('click', () => $('#api-modal').classList.add('hidden'));
+$('#btn-api-clear').addEventListener('click', () => { safeStorage.remove(API_KEY_STORAGE); $('#api-key-input').value=''; syncKeyDot(); toast('API key cleared.'); });
+$('#btn-api-save').addEventListener('click', () => {
+  const k = $('#api-key-input').value.trim();
+  if(k) safeStorage.set(API_KEY_STORAGE, k); else safeStorage.remove(API_KEY_STORAGE);
+  syncKeyDot(); $('#api-modal').classList.add('hidden'); toast(k ? (safeStorage.persistent ? 'API key saved locally!' : 'API key saved for this session.') : 'Key removed.');
+});
+
+if(!safeStorage.persistent) $('#sandbox-banner').classList.remove('hidden');
+syncKeyDot();
+renderProfile();
+renderLearning();
+renderHistory();
+setStep(1);
+</script>
+</body>
+</html>

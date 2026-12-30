@@ -3040,15 +3040,15 @@ const PLATFORM_PLAYBOOKS = {
 const POINT_BUDGETS = {
   '15s':  '15s Point Budget (1–2 core points): Hook (0–2s) -> 1 crisp key point/benefit -> short CTA. Keep tightly focused (~30–42 words).',
   '30s':  '30s Point Budget (3–4 points): Hook -> 3 concrete product features or tips + 1 whole-life takeaway -> CTA (~65–85 words).',
-  '60s':  '60s Point Budget (5–6 points): Hook -> 4–5 distinct points/ingredients/features + 1 holistic life-impact or comparison vs old way -> CTA (~120–155 words). Never repeat fluff if user gave fewer features; enrich with real everyday benefits or comparisons.',
-  '90s+': '90s+ Point Budget (6–8 layered points): Hook -> personal relatable setup -> step-by-step feature/ingredient breakdown -> holistic transformation & comparison -> natural CTA (~190–250 words).'
+  '60s':  '60s Point Budget (5–6 points): Hook -> 4–5 distinct points/ingredients/features + 1 big-picture perspective / life-impact or comparison vs old way -> CTA (~120–155 words). Never repeat fluff if user gave fewer features; enrich with real everyday benefits or comparisons.',
+  '90s+': '90s+ Point Budget (6–8 layered points): Hook -> personal relatable setup -> step-by-step feature/ingredient breakdown -> big-picture perspective & transformation vs old way -> natural CTA (~190–250 words).'
 };
 function createDefaultLearning(){
   return {
     subStatDeltas: { selfPresence:0, relatability:0, narrativeFlow:0, authority:0, trust:0, practicality:0, urgency:0, brandStructure:0, ctaDirectness:0 },
     poolWeights: {},
     hookVibeScores: { curiosity:0, story:0, fact:0, bold:0, value:0 },
-    depthScores: { straightforward:0, breakdown:0, holistic:0 },
+    depthScores: { straightforward:0, breakdown:0, perspective:0 },
     editLessons: [],
     completedScripts: 0,
     totalHooksPicked: 0
@@ -3174,6 +3174,10 @@ function loadSpace(){
       poolWeights: found.learning.poolWeights || {},
       editLessons: Array.isArray(found.learning.editLessons) ? found.learning.editLessons : []
     };
+    if(found.learning.depthScores.holistic){
+      found.learning.depthScores.perspective = (Number(found.learning.depthScores.perspective) || 0) + (Number(found.learning.depthScores.holistic) || 0);
+      delete found.learning.depthScores.holistic;
+    }
   }
   if(!found.calendarPlan || typeof found.calendarPlan !== 'object') found.calendarPlan = {};
   if(!Array.isArray(found.items)) found.items = [];
@@ -3230,7 +3234,7 @@ function createItem({raw='', title='', story='', mode='idea', platform='TikTok',
     customCta: '',
     customReviewPlacement: '',
     tier: 1, // 4-step dots: 1=Story, 2=Setup, 3=5 Hooks, 4=Script
-    contentDepth: 'breakdown', // 'straightforward' | 'breakdown' | 'holistic'
+    contentDepth: 'breakdown', // 'straightforward' | 'breakdown' | 'perspective'
     pointCount: 3,
     scriptLines: [],
     hookOptions: [], // 5 generated hook options [{vibe, label, text}]
@@ -5557,7 +5561,7 @@ function renderCueDeckCard2(){
   if(cdItem && eq.length && (!cdItem.persona || !eq.some(x => x.id === cdItem.persona))){
     cdItem.persona = eq[0].id;
   }
-  const depth = it.contentDepth || 'breakdown';
+  const depth = (it.contentDepth === 'holistic' ? 'perspective' : it.contentDepth) || 'breakdown';
   const isRev = Boolean(it.isReview || it.hasProduct);
   const fmt = it.onCameraFormat === 'bullets' ? 'bullets' : 'full';
 
@@ -5579,7 +5583,7 @@ function renderCueDeckCard2(){
 
   body.innerHTML = `
     ${personaSec}
-    <div><span class="cd-field-lbl">Content Depth</span>${cdRenderSeg([['straightforward','Fast'],['breakdown','Breakdown'],['holistic','Holistic']], depth, 'cd2-d')}</div>
+    <div><span class="cd-field-lbl">Content Depth</span>${cdRenderSeg([['straightforward','Fast'],['breakdown','Breakdown'],['perspective','Perspective']], depth, 'cd2-d')}</div>
     <div><span class="cd-field-lbl">Script Format</span>${cdRenderSeg([['full','Full'],['bullets','Bullet Points']], fmt, 'cd2-f')}</div>
     ${revSec}
   `;
@@ -6724,6 +6728,10 @@ function ensureLearning(){
   lr.subStatDeltas = { ...def.subStatDeltas, ...(lr.subStatDeltas || {}) };
   lr.hookVibeScores = { ...def.hookVibeScores, ...(lr.hookVibeScores || {}) };
   lr.depthScores = { ...def.depthScores, ...(lr.depthScores || {}) };
+  if(lr.depthScores.holistic){
+    lr.depthScores.perspective = (Number(lr.depthScores.perspective) || 0) + (Number(lr.depthScores.holistic) || 0);
+    delete lr.depthScores.holistic;
+  }
   if(!lr.poolWeights || typeof lr.poolWeights !== 'object') lr.poolWeights = {};
   if(!Array.isArray(lr.editLessons)) lr.editLessons = [];
   return lr;
@@ -6749,7 +6757,7 @@ function recordHookPickLearning(vibe){
 }
 function recordScriptKeptLearning(item){
   const lr = ensureLearning();
-  const dp = item?.contentDepth || 'breakdown';
+  const dp = (item?.contentDepth === 'holistic' ? 'perspective' : item?.contentDepth) || 'breakdown';
   lr.depthScores[dp] = (Number(lr.depthScores[dp]) || 0) + 1;
   (space.humbaprint?.pool || []).forEach(tag => {
     lr.poolWeights[tag] = Math.min(20, (Number(lr.poolWeights[tag]) || 0) + 0.5);
@@ -6841,8 +6849,9 @@ async function generateHooksWithAI(item){
   const depthMap = {
     straightforward: 'Straightforward & snappy benefits',
     breakdown: 'Feature-by-feature / ingredient breakdown',
-    holistic: 'Holistic life transformation & comparison'
+    perspective: 'Big-picture perspective, real-life impact & comparison vs old way'
   };
+  const hookDepthKey = (item.contentDepth === 'holistic' ? 'perspective' : item.contentDepth) || 'breakdown';
   const prompt = `You are +humba's Hook Architect. Before writing the full script, craft 5 DISTINCT scroll-stopping opening hooks (0–3s) so the creator chooses the exact direction they want.
 ${langRule}
 
@@ -6861,7 +6870,7 @@ CURRENT VIDEO BRIEF:
 - Platform Playbook: ${pb.script}
 - Topic / Keyword: "${item.raw || item.title || item.story}"
 - Story / Context: "${item.story || item.notes || 'None yet'}"
-- Content Depth: ${depthMap[item.contentDepth || 'breakdown'] || depthMap.breakdown}
+- Content Depth: ${depthMap[hookDepthKey] || depthMap.breakdown}
 ${item.productName ? `- Product / Brand: "${item.productName}" (Use Search Grounding for real facts & staple high-performing angles)` : ''}
 ${item.pamphletFacts ? `- Pamphlet / Spec Sheet Facts: ${item.pamphletFacts}` : ''}
 ${item.inspoStructure ? `- Inspo Video Pacing Reference (borrow structure, keep USER voice): ${item.inspoStructure}` : ''}
@@ -6939,7 +6948,7 @@ async function expandIdeaWithAI(item){
   const depthMap = {
     straightforward: 'CONTENT DEPTH — STRAIGHTFORWARD: Name the key ingredients/features cleanly + state immediate benefit fast without long technical detours.',
     breakdown: 'CONTENT DEPTH — DETAIL / BREAKDOWN: Break down each notable ingredient, spec, or feature one-by-one clearly so viewers truly understand WHY each part matters.',
-    holistic: 'CONTENT DEPTH — HOLISTIC & COMPARISON: Translate features into whole-life benefits ("how it fits your whole day/body") + contrast against ordinary/older options.'
+    perspective: 'CONTENT DEPTH — PERSPECTIVE & COMPARISON: Zoom out to the big picture — show real-life impact ("how it shapes your day/life") + contrast ordinary/older habits vs new way.'
   };
   const effectiveDuration = item.targetDuration || hp.defaultDuration || '60s';
   const effectiveStyle = item.videoStyle === 'Faceless + VO' ? 'Voiceovers' : (item.videoStyle || hp.defaultStyle || 'Visual + Text');
@@ -6959,7 +6968,7 @@ async function expandIdeaWithAI(item){
     ? `REVIEW / PROMO CONTENT (${revPlace.toUpperCase()}): ${revMap[revPlace] || revMap.middle}${item.productName?.trim() ? ` Product: "${item.productName.trim()}".` : ''}`
     : 'Normal non-promotional content (do NOT force a product pitch unless Selling Style calls for it).';
   const isBullets = (item.onCameraFormat === 'bullets');
-  const depthKey = item.contentDepth || 'breakdown';
+  const depthKey = (item.contentDepth === 'holistic' ? 'perspective' : item.contentDepth) || 'breakdown';
   const styleFormatRule = isBullets
     ? 'FORMAT (BULLET POINTS ONLY, STRICT): DO NOT write full word-for-word paragraphs. Write ONLY ultra-short, punchy talking-cue bullet points (~5 words per line, each starting with "• " on a new line) so the speaker talks naturally.'
     : (effectiveStyle === 'Visual + Text'
@@ -7088,7 +7097,7 @@ async function regenerateUnlockedScriptLines(item){
   const numbered = item.scriptLines.map((l, i) =>
     `${i}. [${l.locked ? 'LOCKED - DO NOT CHANGE' : 'REWRITE'}] ${l.text}`
   ).join('\n');
-  const depthKey = item.contentDepth || 'breakdown';
+  const depthKey = (item.contentDepth === 'holistic' ? 'perspective' : item.contentDepth) || 'breakdown';
   const prompt = `You are +humba's Script Editor. Rewrite ONLY the lines marked [REWRITE] to be fresher, more engaging, and natural. Keep every [LOCKED] line verbatim and make the rewritten lines flow seamlessly around them.
 ${langRule}
 - Title: "${item.title || item.raw || ''}"
@@ -10964,7 +10973,7 @@ function renderSheet(){
 
           <div>
             <span class="sub" style="display:block;margin-bottom:7px">Content Depth</span>
-            ${renderSlidingToggle([{val:'straightforward',label:'Fast'},{val:'breakdown',label:'Breakdown'},{val:'holistic',label:'Holistic'}], it.contentDepth||'breakdown', 'set-content-depth')}
+            ${renderSlidingToggle([{val:'straightforward',label:'Fast'},{val:'breakdown',label:'Breakdown'},{val:'perspective',label:'Perspective'}], (it.contentDepth === 'holistic' ? 'perspective' : it.contentDepth)||'breakdown', 'set-content-depth')}
           </div>
 
           <div>

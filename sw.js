@@ -1,4 +1,4 @@
-const CACHE_NAME = 'thumba-pwa-v20261231-63';
+const CACHE_NAME = 'thumba-pwa-v20261231-64';
 const PRECACHE_ASSETS = ['./', 'index.html', 'manifest.json', 'icon.svg', 'apple-touch-icon.png', 'icon-512.png'];
 
 self.addEventListener('install', event => {
