@@ -2189,6 +2189,15 @@ html:not(.is-svg-lg) [data-lg]{
 .cd-closing-sec{padding-top:12px;margin-top:6px;border-top:1px solid rgba(26,16,4,0.14)}
 .cd-script-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
 .cd-script-hdr .cd-field-lbl{margin:0}
+.cd-script-hdr-actions{display:flex;align-items:center;gap:6px}
+.cd-vis-pill{
+  border:1px solid var(--cd-ink-22)!important;background:transparent!important;box-shadow:none!important;
+  color:var(--cd-ink-72)!important;font-family:inherit;font-size:11px!important;font-weight:750!important;
+  padding:4px 9px!important;min-height:26px!important;border-radius:999px!important;cursor:pointer;
+  transition:background .15s ease, color .15s ease, border-color .15s ease;
+}
+.cd-vis-pill:active{transform:scale(0.95)}
+.cd-vis-pill.is-hidden{background:var(--cd-ink)!important;color:#fff!important;border-color:var(--cd-ink)!important}
 .cd-script-line-list{display:flex;flex-direction:column;gap:2px}
 .cd-script-line-row{
   display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;
@@ -2305,6 +2314,7 @@ html:not(.is-svg-lg) [data-lg]{
   background:linear-gradient(135deg,var(--accent-hi),var(--accent))!important;
   color:var(--accent-ink)!important;box-shadow:0 3px 12px rgba(245,158,11,0.28);
 }
+.hp-seg.is-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .hp-persona-list{display:flex;flex-direction:column;gap:8px}
 .hp-persona-opt{
   width:100%;border:1px solid var(--line)!important;border-radius:14px!important;
@@ -5163,7 +5173,7 @@ function openExpressPopup(){
   const hp = space.humbaprint || {};
   const defPlat = SOCIAL_PLATFORMS.includes(hp.ownPlatform) ? hp.ownPlatform : 'TikTok';
   const defDur = ['15s','30s','60s','90s+'].includes(hp.defaultDuration) ? hp.defaultDuration : '30s';
-  const defStyle = hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (['On Camera','Voiceovers','Visual + Text'].includes(hp.defaultStyle) ? hp.defaultStyle : 'On Camera');
+  const defStyle = hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (['On Camera','Voiceovers','Visual + Text','AI Video'].includes(hp.defaultStyle) ? hp.defaultStyle : 'On Camera');
   bcState = { plat: defPlat, dur: defDur, style: defStyle, isReview: false };
   plusPopupOpen = true;
   document.documentElement.classList.add('is-plus-open');
@@ -5468,7 +5478,7 @@ function cdRenderWhisper(){
       const maps = {
         platform: SOCIAL_PLATFORMS,
         duration: ['15s','30s','60s','90s+'],
-        style: ['On Camera','Voiceovers','Visual + Text']
+        style: ['On Camera','Voiceovers','Visual + Text','AI Video']
       };
       const arr = maps[k];
       if(k === 'platform'){
@@ -5771,6 +5781,12 @@ function renderCueDeckCard4(pulsedIdxs){
     cdItem.scriptLines = splitScriptToLines(cdItem.body, isBullets);
   }
   const lines = cdItem.scriptLines || [];
+  const hideVis = Boolean(cdItem.hideVisual);
+  const anyVis = !isBullets && (
+    lines.some(l => hasVisualCues(l.text)) ||
+    hasVisualCues(cdItem.hook) ||
+    hasVisualCues(cdItem.cta)
+  );
   const lockOpenSvg = `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>`;
   const lockClosedSvg = `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" stroke="currentColor"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
   const plusSvg = `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`;
@@ -5795,9 +5811,12 @@ function renderCueDeckCard4(pulsedIdxs){
     <div class="cd-script-sec">
       <div class="cd-script-hdr">
         <span class="cd-field-lbl">Body</span>
-        <button type="button" class="cd-hdr-icon-btn" id="cd-regen-script-btn" ${cdRegenBusy?'disabled':''} aria-label="Regenerate unlocked points" title="Regenerate unlocked points">
-          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-        </button>
+        <div class="cd-script-hdr-actions">
+          ${(anyVis || hideVis) ? `<button type="button" class="cd-vis-pill${hideVis?' is-hidden':''}" id="cd-toggle-visual-btn" aria-pressed="${hideVis?'true':'false'}">${hideVis ? 'Show Visual' : 'Hide Visual'}</button>` : ''}
+          <button type="button" class="cd-hdr-icon-btn" id="cd-regen-script-btn" ${cdRegenBusy?'disabled':''} aria-label="Regenerate unlocked points" title="Regenerate unlocked points">
+            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </button>
+        </div>
       </div>
       <div class="cd-script-line-list">${rowsHtml}</div>
     </div>
@@ -5806,12 +5825,20 @@ function renderCueDeckCard4(pulsedIdxs){
       <textarea class="cd-script-line-ta" id="cd-cta-ta" rows="2" spellcheck="false" placeholder="Write your closing statement / CTA…"></textarea>
     </div>
   `;
+  body.querySelector('#cd-toggle-visual-btn')?.addEventListener('click', () => {
+    cdItem.hideVisual = !cdItem.hideVisual;
+    saveSpace(space);
+    renderCueDeckCard4();
+  });
   const ctaTa = body.querySelector('#cd-cta-ta');
   if(ctaTa){
-    ctaTa.value = cdItem.cta || '';
+    const ctaVisLines = String(cdItem.cta || '').split('\n').filter(l => /^\s*\[[^\]]+\]\s*$/.test(l));
+    ctaTa.value = hideVis ? stripVisualCues(cdItem.cta || '') : (cdItem.cta || '');
     ctaTa.style.height = 'auto'; ctaTa.style.height = Math.max(36, ctaTa.scrollHeight) + 'px';
     ctaTa.addEventListener('input', () => {
-      cdItem.cta = ctaTa.value;
+      cdItem.cta = (hideVis && ctaVisLines.length)
+        ? `${ctaVisLines.join('\n')}\n${ctaTa.value}`
+        : ctaTa.value;
       ctaTa.style.height = 'auto'; ctaTa.style.height = Math.max(36, ctaTa.scrollHeight) + 'px';
       saveSpace(space);
     });
@@ -5823,10 +5850,13 @@ function renderCueDeckCard4(pulsedIdxs){
   lines.forEach((ln, i) => {
     const ta = body.querySelector(`[data-cd-slta="${i}"]`);
     if(!ta) return;
-    ta.value = ln.text;
+    const visLines = String(ln.text || '').split('\n').filter(l => /^\s*\[[^\]]+\]\s*$/.test(l));
+    ta.value = hideVis ? stripVisualCues(ln.text) : ln.text;
     ta.style.height = 'auto'; ta.style.height = Math.max(24, ta.scrollHeight) + 'px';
     ta.addEventListener('input', () => {
-      cdItem.scriptLines[i].text = ta.value;
+      cdItem.scriptLines[i].text = (hideVis && visLines.length)
+        ? `${visLines.join('\n')}\n${ta.value}`
+        : ta.value;
       ta.style.height = 'auto'; ta.style.height = Math.max(24, ta.scrollHeight) + 'px';
       syncBodyText();
     });
@@ -6250,7 +6280,7 @@ function openCueDeckCreate(){
   const hp = space.humbaprint || {};
   const defPlat = SOCIAL_PLATFORMS.includes(hp.ownPlatform) ? hp.ownPlatform : 'TikTok';
   const defDur = ['15s','30s','60s','90s+'].includes(hp.defaultDuration) ? hp.defaultDuration : '30s';
-  const defStyle = hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (['On Camera','Voiceovers','Visual + Text'].includes(hp.defaultStyle) ? hp.defaultStyle : 'On Camera');
+  const defStyle = hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (['On Camera','Voiceovers','Visual + Text','AI Video'].includes(hp.defaultStyle) ? hp.defaultStyle : 'On Camera');
   cdEntry = 'create';
   cdItem = null;
   cdDraft = { platform: defPlat, dur: defDur, style: defStyle, isReview: false, story: '', title: '' };
@@ -6971,11 +7001,13 @@ async function expandIdeaWithAI(item){
   const depthKey = (item.contentDepth === 'holistic' ? 'perspective' : item.contentDepth) || 'breakdown';
   const styleFormatRule = isBullets
     ? 'FORMAT (BULLET POINTS ONLY, STRICT): DO NOT write full word-for-word paragraphs. Write ONLY ultra-short, punchy talking-cue bullet points (~5 words per line, each starting with "• " on a new line) so the speaker talks naturally.'
-    : (effectiveStyle === 'Visual + Text'
-        ? 'FORMAT (AUTO FOR VISUAL + TEXT): Write concise Visual Beats paired with punchy On-Screen Text Overlays (use \\n\\n between beats).'
-        : (effectiveStyle === 'Voiceovers'
-            ? 'FORMAT (AUTO FOR VOICEOVERS): Write a full word-for-word timed voiceover script ready to read aloud.'
-            : 'FORMAT (ON CAMERA — FULL SCRIPT): Write a full word-for-word teleprompter script ready to speak naturally on camera.'));
+    : (effectiveStyle === 'AI Video'
+        ? 'FORMAT (AI VIDEO — PAIRED VISUAL + NARRATION): Format each beat as 2 lines in the SAME paragraph (separated by \\n\\n between beats): Line 1: [Visual: concise 9:16 AI-generatable visual scene cue], Line 2: Natural spoken narration/AI voiceover for that beat.'
+        : (effectiveStyle === 'Visual + Text'
+            ? 'FORMAT (AUTO FOR VISUAL + TEXT): Format each beat as 2 lines in the SAME paragraph (separated by \\n\\n between beats): Line 1: [Visual: concrete visual/framing cue], Line 2: Punchy On-Screen Text Overlay or short spoken beat.'
+            : (effectiveStyle === 'Voiceovers'
+                ? 'FORMAT (AUTO FOR VOICEOVERS): Format each beat as 2 lines in the SAME paragraph (separated by \\n\\n between beats): Line 1: [Visual: short B-roll/visual cue], Line 2: Full word-for-word timed voiceover script ready to read aloud.'
+                : 'FORMAT (ON CAMERA — FULL SCRIPT): Format each beat as 2 lines in the SAME paragraph (separated by \\n\\n between beats): Line 1: [Visual: short framing/action cue], Line 2: Full word-for-word teleprompter script ready to speak naturally on camera.')));
   const modeRule = item.mode==='vo'
     ? `NON-LINEAR MODE (ALREADY EDITED VIDEO): Write a timed VOICEOVER script fitting ~${item.duration||35} seconds (~${Math.round((item.duration||35)*2.3)} words) matching the creator's video description.`
     : item.mode==='raw'
@@ -6984,8 +7016,8 @@ async function expandIdeaWithAI(item){
   const pb = PLATFORM_PLAYBOOKS[item.platform] || PLATFORM_PLAYBOOKS.TikTok;
   const ptBudget = POINT_BUDGETS[effectiveDuration] || POINT_BUDGETS['60s'];
   const langRule = hp.outputLanguage?.trim()
-    ? `LANGUAGE RULE (CRITICAL): Write ALL outputs strictly in "${hp.outputLanguage.trim()}" with authentic local phrasing and natural speaking rhythm.`
-    : `LANGUAGE RULE (CRITICAL): Detect the user's natural language/dialect from their DNA and input below and write ALL outputs strictly in THAT language & natural speaking voice.`;
+    ? `LANGUAGE RULE (CRITICAL — INTERNATIONAL APP): Write ALL outputs strictly in "${hp.outputLanguage.trim()}" with natural conversational phrasing and everyday speaking rhythm. Do NOT inject unrequested regional dialects or stray foreign/CJK characters inside Latin-script outputs.`
+    : `LANGUAGE RULE (CRITICAL — INTERNATIONAL APP): Detect the user's natural language from their DNA and input below and write ALL outputs strictly in THAT language using neutral everyday conversational register (e.g., neutral KL Malay for Malay unless a dialect is explicitly requested; neutral US/international English for English). Do NOT inject stray foreign/CJK characters inside Latin-script outputs.`;
 
   const prompt = `You are +humba's creative research & scripting partner.
 ${langRule}
@@ -7069,13 +7101,31 @@ Return ONLY valid JSON (no extra text outside JSON):
   recordScriptKeptLearning(item);
 }
 
+function hasVisualCues(text){
+  const s = String(text || '');
+  return /^\s*\[Visual:[^\]]*\]/im.test(s) || /^\s*\[[^\]]+\]\s*$/m.test(s);
+}
+function stripVisualCues(text){
+  return String(text || '')
+    .split(/\n{2,}/)
+    .map(block => block
+      .split(/\n/)
+      .filter(line => !/^\s*\[[^\]]+\]\s*$/.test(line))
+      .join('\n')
+      .replace(/\[Visual:[^\]]*\]\s*/gi, '')
+      .trim()
+    )
+    .filter(Boolean)
+    .join('\n\n');
+}
+
 function splitScriptToLines(bodyText, isBullets=false){
   const raw = String(bodyText || '').trim();
   if(!raw) return [];
   let parts = isBullets
     ? raw.split(/\n+/).map(s => s.trim()).filter(Boolean)
     : raw.split(/\n{2,}/).map(s => s.trim()).filter(Boolean);
-  if(!isBullets && parts.length === 1 && raw.length > 90){
+  if(!isBullets && parts.length === 1 && raw.length > 90 && !hasVisualCues(raw)){
     const sents = raw.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
     if(sents.length > 1) parts = sents;
   }
@@ -7135,7 +7185,24 @@ async function generateShootPlanAI(item){
     throw new Error('Finish crafting the script in Deck first.');
   }
   const hp = space.humbaprint || {};
-  const prompt = `You are +humba's Solo Shoot Director. Build a practical, easy-to-film solo shotlist strictly matching this finished Deck script:
+  const isAiVideo = item.videoStyle === 'AI Video';
+  const prompt = isAiVideo
+    ? `You are +humba's AI Video Prompt Director. Convert this finished Deck script into 4 to 8 copy-paste-ready 9:16 vertical AI Video Generation Prompts (ready for Veo, Kling, Sora, Runway, or HeyGen):
+- Title / Topic: "${item.title || item.raw || (item.story||'').slice(0,60)}"
+- Platform & Duration: ${item.platform} · ${item.targetDuration || '60s'} · AI Video
+- Hook (0–3s): "${item.hook || ''}"
+- Script / Beats:
+"""
+${item.body || ''}
+"""
+${item.cta ? `- Closing CTA: "${item.cta}"` : ''}
+${item.productName ? `- Featured Product / Brand: "${item.productName}"` : ''}
+${item.pamphletFacts ? `- Key Product Facts to depict: ${item.pamphletFacts}` : ''}
+${item.inspoStructure ? `- Pacing / Cut Reference: ${item.inspoStructure}` : ''}
+
+Write each prompt in clean English prompt syntax starting with "Scene N (Xs–Ys): " and specifying consistent visual style, subject/product appearance, camera movement, lighting/mood, motion action, and "9:16 vertical" (zero stray foreign/CJK characters).
+Return ONLY a JSON array of prompt strings: ["Scene 1 (0–4s): ...", "Scene 2 (4–8s): ...", ...]`
+    : `You are +humba's Solo Shoot Director. Build a practical, easy-to-film solo shotlist strictly matching this finished Deck script:
 - Title / Topic: "${item.title || item.raw || (item.story||'').slice(0,60)}"
 - Platform & Duration: ${item.platform} · ${item.targetDuration || '60s'}
 - Style: ${item.videoStyle || 'On Camera'}
@@ -7796,7 +7863,7 @@ function applySegAction(act, val){
   }
   if(act==='set-hp-style'){
     hp.defaultStyle = val || 'Visual + Text';
-    syncSegUI(act, Math.max(0, ['Visual + Text','Voiceovers','On Camera'].indexOf(hp.defaultStyle)));
+    syncSegUI(act, Math.max(0, ['Visual + Text','Voiceovers','On Camera','AI Video'].indexOf(hp.defaultStyle)));
     const oc = $('#hp-oncam-wrap');
     if(oc) oc.style.display = hp.defaultStyle === 'On Camera' ? 'block' : 'none';
     saveSpace(space);
@@ -10983,7 +11050,7 @@ function renderSheet(){
 
           <div>
             <span class="sub" style="display:block;margin-bottom:7px">Style</span>
-            ${renderSlidingToggle([{val:'Visual + Text',label:'Visual + Text'},{val:'Voiceovers',label:'Voiceovers'},{val:'On Camera',label:'On Camera'}], curStyle, 'set-vstyle')}
+            ${renderSlidingToggle([{val:'Visual + Text',label:'Visual+Text'},{val:'Voiceovers',label:'Voiceover'},{val:'On Camera',label:'On Camera'},{val:'AI Video',label:'AI Video'}], curStyle, 'set-vstyle')}
           </div>
 
           ${curStyle === 'On Camera' ? `
@@ -11161,27 +11228,29 @@ function renderSheet(){
       ey.textContent = `${it.platform} · ${it.targetDuration||'60s'}`;
       ti.textContent = it.title || it.raw || (it.story||'').slice(0,60) || 'Untitled';
       if(it.hook || it.body) right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-read">👁️ Read</button>`;
+      const isAiVideo = it.videoStyle === 'AI Video';
       const done = (it.shots||[]).filter(s=>s.done).length;
       body.innerHTML = `
         <div class="row-between" style="gap:8px;flex-wrap:wrap">
-          <span class="sub">Drag <strong>⋮⋮</strong> to reorder shots · <strong style="color:var(--accent)">${done}/${(it.shots||[]).length}</strong></span>
+          <span class="sub">${isAiVideo ? 'Drag <strong>⋮⋮</strong> to reorder AI scene prompts (9:16)' : 'Drag <strong>⋮⋮</strong> to reorder shots'} · <strong style="color:var(--accent)">${done}/${(it.shots||[]).length}</strong></span>
           <div class="row" style="gap:6px">
             <button type="button" class="${it.shootSaved?'pill-btn is-active':'primary'}" style="${it.shootSaved?'':'min-height:34px;padding:6px 14px;font-size:12px'}" data-act="shoot-save" ${aiBusy?'disabled':''}>${it.shootSaved?'✓ Saved':'Save'}</button>
             <button type="button" class="pill-btn" data-act="shoot-regen" ${aiBusy?'disabled':''}>${aiBusy?'…':'↻ Regenerate'}</button>
           </div>
         </div>
         ${aiBusy ? `
-          <div class="card" style="text-align:center;padding:28px 16px"><p class="sub">Building camera shotlist from your finished Deck script…</p></div>
+          <div class="card" style="text-align:center;padding:28px 16px"><p class="sub">${isAiVideo ? 'Building 9:16 AI scene prompts from your finished Deck script…' : 'Building camera shotlist from your finished Deck script…'}</p></div>
         ` : `
           <div class="shot-list" id="shot-list">
             ${(it.shots||[]).map((s,idx)=>`<div class="shot-item ${s.done?'is-done':''}" draggable="true" data-sidx="${idx}">
               <span class="drag-handle">⋮⋮</span>
               <input type="checkbox" class="shot-check" data-act="toggle-shot" data-sid="${esc(s.id)}" ${s.done?'checked':''}>
               <span class="shot-text">${esc(s.text)}</span>
+              ${isAiVideo ? `<button type="button" class="mini-icon" data-act="copy-shot" data-sid="${esc(s.id)}" title="Copy prompt">📋</button>` : ''}
               <button type="button" class="mini-icon" data-act="del-shot" data-sid="${esc(s.id)}">✕</button>
-            </div>`).join('') || `<div class="card"><p class="sub">No shots yet. Tap <strong>↻ Regenerate</strong> or add one below.</p></div>`}
+            </div>`).join('') || `<div class="card"><p class="sub">${isAiVideo ? 'No AI scene prompts yet.' : 'No shots yet.'} Tap <strong>↻ Regenerate</strong> or add one below.</p></div>`}
           </div>
-          <form id="add-shot-form" class="row"><input type="text" name="shotText" placeholder="Add a shot / angle…" required><button type="submit" class="primary" style="flex-shrink:0">+ Shot</button></form>
+          <form id="add-shot-form" class="row"><input type="text" name="shotText" placeholder="${isAiVideo ? 'Add an AI scene prompt…' : 'Add a shot / angle…'}" required><button type="submit" class="primary" style="flex-shrink:0">${isAiVideo ? '+ Prompt' : '+ Shot'}</button></form>
         `}
       `;
       if(!aiBusy) initShotDrag();
@@ -11275,7 +11344,7 @@ function renderSheet(){
         { id:'voice', title:'Voice & Inspo', val: voiceParts.join(' · '), empty:'Upload 1 clip or finish 3 scripts', needsFill: !pDna },
         { id:'lang', title:'Language & Guardrails', val: langParts.join(' · '), empty:'Auto-detect language', needsFill: !pTarget },
         { id:'target', title:'Target Audience', val: `${audLoc} · ${ageLo}–${ageHi} · ${GENDER_LABELS[hp.gender] || 'All'}` },
-        { id:'defaults', title:'Content Defaults', val: `${SELL_LABELS[hp.sellingStyle||'soft']} · ${HOOK_LABELS[hp.hookVibe||'auto']} · ${hp.defaultDuration||'60s'} · ${REV_LABELS[hp.reviewPlacement||'middle']} · ${RHYTHM_LABELS[Number(hp.weeklyRhythm)||3]||'3×/wk'}` },
+        { id:'defaults', title:'Content Defaults', val: `${SELL_LABELS[hp.sellingStyle||'soft']} · ${HOOK_LABELS[hp.hookVibe||'auto']} · ${hp.defaultDuration||'60s'} · ${hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (hp.defaultStyle || 'Visual + Text')} · ${REV_LABELS[hp.reviewPlacement||'middle']} · ${RHYTHM_LABELS[Number(hp.weeklyRhythm)||3]||'3×/wk'}` },
         { id:'cta', title:'Default CTA', val: (hp.defaultCta||'').trim(), empty:'Uses persona signature CTA', needsFill: !pTarget && !hp.defaultCta?.trim() }
       ];
       const chevSvg = `<svg class="hp-sr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
@@ -11508,11 +11577,13 @@ function renderSheet(){
         rHi?.addEventListener('input', () => syncAge('hi'));
       } else if(hpSub === 'defaults'){
         ti.textContent = 'Content Defaults';
+        const curDefStyle = hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (hp.defaultStyle || 'Visual + Text');
         body.innerHTML = `
           <div class="hp-sub-wrap">
             <div class="hp-sub-field"><span class="hp-sub-lbl">Selling Style</span>${hpSegHtml([['value','Value / Story'],['soft','Soft-Sell'],['direct','Direct Sell']], hp.sellingStyle||'soft', 'hp-sell')}</div>
             <div class="hp-sub-field"><span class="hp-sub-lbl">Hook Vibe</span>${hpSegHtml([['auto','Auto'],['problem','Problem'],['curiosity','Curiosity'],['story','Story']], hp.hookVibe||'auto', 'hp-hook')}</div>
             <div class="hp-sub-field"><span class="hp-sub-lbl">Default Duration</span>${hpSegHtml([['15s','15s'],['30s','30s'],['60s','60s'],['90s+','90s+']], hp.defaultDuration||'60s', 'hp-dur')}</div>
+            <div class="hp-sub-field"><span class="hp-sub-lbl">Default Style</span><div class="hp-seg is-grid-2">${[['Visual + Text','Visual + Text'],['Voiceovers','Voiceovers'],['On Camera','On Camera'],['AI Video','AI Video']].map(([v,lbl])=>`<button type="button" class="${curDefStyle===v?'is-on':''}" data-hp-style="${esc(v)}">${esc(lbl)}</button>`).join('')}</div></div>
             <div class="hp-sub-field"><span class="hp-sub-lbl">Review Placement</span>${hpSegHtml([['direct','Direct'],['beginning','Start'],['middle','Middle'],['end','End']], hp.reviewPlacement||'middle', 'hp-rev')}</div>
             <div class="hp-sub-field">
               <span class="hp-sub-lbl">Weekly Posting Rhythm</span>
@@ -11520,7 +11591,7 @@ function renderSheet(){
             </div>
           </div>
         `;
-        [['hp-sell','sellingStyle','hpSell'],['hp-hook','hookVibe','hpHook'],['hp-dur','defaultDuration','hpDur'],['hp-rev','reviewPlacement','hpRev']].forEach(([attr,key,ds]) => {
+        [['hp-sell','sellingStyle','hpSell'],['hp-hook','hookVibe','hpHook'],['hp-dur','defaultDuration','hpDur'],['hp-style','defaultStyle','hpStyle'],['hp-rev','reviewPlacement','hpRev']].forEach(([attr,key,ds]) => {
           body.querySelectorAll(`[data-${attr}]`).forEach(b => b.addEventListener('click', () => {
             hp[key] = b.dataset[ds]; saveSpace(space); renderSheet();
           }));
@@ -12210,10 +12281,13 @@ function openReadMode(){
   if(whisperEl) whisperEl.textContent = `for ${it.platform || 'TikTok'} · ${it.targetDuration || '30s'} · ${styleLbl} · ${typeLbl}`;
   const bodyEl = $('#read-body');
   bodyEl.className = `read-body sz-${readSize}`;
+  const rHook = it.hideVisual ? stripVisualCues(it.hook) : it.hook;
+  const rBody = it.hideVisual ? stripVisualCues(it.body) : it.body;
+  const rCta  = it.hideVisual ? stripVisualCues(it.cta)  : it.cta;
   bodyEl.innerHTML = `
-    ${it.hook?`<section class="t5-sec"><span class="t5-lbl">Hook</span><div class="read-text is-hook">${esc(it.hook)}</div></section>`:''}
-    ${it.body?`<section class="t5-sec"><span class="t5-lbl">Body</span><div class="read-text">${esc(it.body)}</div></section>`:''}
-    ${it.cta?`<section class="t5-sec"><span class="t5-lbl">Closing</span><div class="read-text is-closing">${esc(it.cta)}</div></section>`:''}
+    ${rHook?`<section class="t5-sec"><span class="t5-lbl">Hook</span><div class="read-text is-hook">${esc(rHook)}</div></section>`:''}
+    ${rBody?`<section class="t5-sec"><span class="t5-lbl">Body</span><div class="read-text">${esc(rBody)}</div></section>`:''}
+    ${rCta?`<section class="t5-sec"><span class="t5-lbl">Closing</span><div class="read-text is-closing">${esc(rCta)}</div></section>`:''}
     ${it.caption?`<section class="t5-sec is-caption"><div class="t5-sec-hdr"><span class="t5-lbl">${esc(it.platform||'Platform')} Caption</span><button type="button" class="t5-copy-cap" id="t5-copy-cap-btn">Copy</button></div><div class="read-text is-caption">${esc(it.caption)}</div></section>`:''}
   `;
   bodyEl.querySelector('#t5-copy-cap-btn')?.addEventListener('click', async e => {
@@ -12291,7 +12365,7 @@ document.addEventListener('click', async e=>{
     const maps = {
       plat:  SOCIAL_PLATFORMS,
       dur:   ['15s','30s','60s','90s+'],
-      style: ['On Camera','Voiceovers','Visual + Text']
+      style: ['On Camera','Voiceovers','Visual + Text','AI Video']
     };
     const arr = maps[k];
     if(arr){
@@ -12695,6 +12769,15 @@ document.addEventListener('click', async e=>{
     const it = space.items.find(x=>x.id===selectedIdeaId);
     const s = it?.shots.find(x=>x.id===el.dataset.sid);
     if(s){ s.done = !s.done; it.shootSaved = true; saveSpace(space); renderSheet(); }
+    return;
+  }
+  if(act==='copy-shot'){
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    const s = it?.shots.find(x=>x.id===el.dataset.sid);
+    if(s?.text){
+      try{ await navigator.clipboard.writeText(s.text); toast('AI prompt copied!'); }
+      catch{ toast('Copy failed — select text manually.'); }
+    }
     return;
   }
   if(act==='del-shot'){

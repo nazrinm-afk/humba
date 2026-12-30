@@ -34,7 +34,7 @@ Ordered from highest-impact non-negotiables to fine-tuning:
 7. **Content Type / Review Placement**:
    - **Company Content Types** (in `Deck → T2 Setup` & `Plan`): `Promo · Showcase · Expert · Culture` (where `Culture` uses a lightweight **Shot & Scene Breakdown** mode rather than a long spoken script, while still appearing in `Plan`).
    - **Review Placement**: `Direct · Beginning · Middle · End`.
-8. **Target Duration & Video Style**: Duration (`15s · 30s · 60s · 90s+`) sets word budget; Style (`Visual + Text · Voiceovers · On Camera: Full Script / Bullet Points`) sets output format.
+8. **Target Duration & Video Style**: Duration (`15s · 30s · 60s · 90s+`) sets word budget; Style (`Visual + Text · Voiceovers · On Camera: Full Script / Bullet Points · AI Video`) sets output format (and auto-switches `Shoot` into 9:16 AI Scene Prompts when `AI Video` is active).
 9. **Selling Style & Hook Vibe**: `Value / Story · Soft-Sell · Direct Sell` and `Auto · Problem · Curiosity · Story`.
 
 ### Tier 4 — Audience Calibration & Finishing Touches
@@ -69,14 +69,22 @@ Future **Module Learning** adjusts only the 3 highest-leverage adaptive levers r
    - **3 Content Depths**: `Straightforward` (fast benefits), `Breakdown` (explain each ingredient/feature one-by-one), `Perspective` (big-picture life impact & comparison vs. old way / alternatives).
    - **3 Fact Sources**: `Snap Pamphlet` (0 KB Gemini Vision OCR), user quick story/product highlights, and `AI Product Research` (Search Grounding + high-performing staple angles in that niche).
    - **Duration Point Budgets**:
+     - `Auto (Follow Story)`: Dynamically scales word budget to match a **Long Story Dump** (~85–108% of input words, ~2.3 words/sec spoken pace) so voice-dictated or long stories stay whole from start to end without forcing `Part 1 / Part 2` splits.
      - `15s`: `1–2` core pts
      - `30s`: `3–4` pts
      - `60s`: `5–6` pts (enriching sparse feature lists with big-picture perspective/comparison value instead of filler)
      - `90s+`: `6–8` layered pts
+   - **Inclusive Prompting Behavior Detection (Silent — zero nagging "prompt too short" pop-ups)**:
+     1. **Short Spark** (topic/product name only, ≤15 words): expand seamlessly using `+humbaprint` + niche angles.
+     2. **Command / Brief** (e.g., *"Buatkan saya skrip paid review untuk..."* / *"Write me a script..."*): obey the directive without echoing command phrasing into spoken dialogue.
+     3. **Bullet Outline** (multi-line `-` / `•` / `1.` list): keep every bullet in sequence and flesh into natural spoken beats.
+     4. **Long Story Dump** (voice-dictated or typed narrative, ≥100 words): preserve **100% of the story arc (start → climax → ending)** — never amputate the second half (when paired with a short fixed duration, compress wording cleanly instead of dropping plot beats).
 5. **Unified 4-Step Dot-Only `Deck` & `Create` Engine** *(formerly `Express`)*:
    - **4 Dots Only** (no text step labels `1. Story / 2. Setup / 3. Script`): Both Deck cards and inside `idea-detail` show 4 dots (`●○○○` → `●●●●` = Story · Setup · 5 Hooks · Script).
    - After Step 1 (`Story`), user gets two frictionless choices (no repeated `Skip` buttons): **`Create Script`** (jumps straight to **Step 3: 5 Hooks**) or **`Input More Data`** (**Step 2: Setup** → Platform, Depth, Duration, Style, Pamphlet / Inspo Video → **Step 3: 5 Hooks**).
    - **Hook-First Workflow**: Both `Deck` and Home radial **`Create`** (styled as **Concept 01 — The Blank Canvas**, zero boxes, inline underlined switcher, compact `Generate Hooks →` button) generate **5 distinct Hooks** (`Curiosity · Story · Fact · Bold · Value`) first so the selected hook locks the script trajectory and trains Module Learning before crafting Step 4 (`Script`).
+   - **Card 4 (`T4`) `Show / Hide Visual` Toggle**: Non-destructive toggle on Card 4 (also synced to Read/Teleprompter mode) that hides/shows paired `[Visual: ...]` lines without deleting stored cues, keeping Step 1 uncluttered.
+   - **`AI Video` 4th Style & Auto-Switched `Shoot` Mode**: Lives in `+humbaprint → Content Defaults`, CueDeck/Create style cycler, and Step 2 Setup (`idea-detail`) alongside `Visual + Text · Voiceovers · On Camera`. Selecting `AI Video` automatically turns the `Shoot` bubble (`generateShootPlanAI`) into copy-paste-ready **9:16 AI Scene Prompts** (Veo/Kling/Sora/Runway) with 1-click Copy.
 6. **Zero-Friction `+humbaprint` & `1/4 → 4/4` Indicator**:
    - Onboarding & `+humbaprint` replace `Max 5 words` with **1 sentence** (*"I create content about..."*) and **remove manual `Brand / Topic / Story` buttons**.
    - AI uses live Google Search Grounding to auto-detect real-world brands (e.g. `Public Gold`); ONLY if an unlisted/new business name (e.g. `Dinding Putih`) is not found online does AI ask **1 polite inline clarifying question** instead of guessing.

@@ -364,6 +364,7 @@
         <div class="mini-stat"><div class="k">Hooks Picked</div><div class="v" id="lr-hooks">0</div></div>
       </div>
       <div style="font-size:10.5px;color:var(--muted);margin-bottom:4px;">Top Hook: <strong id="lr-top-hook" style="color:#fcd34d;">—</strong> · Top Depth: <strong id="lr-top-depth" style="color:#6ee7b7;">—</strong></div>
+      <div style="font-size:10.5px;color:var(--muted);margin-bottom:4px;">Usual Prompt Style: <strong id="lr-top-behavior" style="color:#7dd3fc;">—</strong></div>
       <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-top:8px;">Sub-Stat Deltas (±15)</div>
       <div class="delta-chips" id="lr-deltas"></div>
       <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-top:8px;">Silent Edit Lessons</div>
@@ -472,8 +473,9 @@
         <!-- Step 1 -->
         <div id="step-1">
           <label class="fld">What's your video idea, topic, or story?</label>
-          <textarea id="in-topic" placeholder="Write like you'd tell a friend — e.g. Day 1 in Langkawi, or Why traffic jams start at 4pm now, or Review Head & Shoulders..."></textarea>
-          <div class="row cols-3" style="margin-top:10px;align-items:end;">
+          <textarea id="in-topic" placeholder="Write like you'd tell a friend — short spark, command brief, bullet points, or a full mic-dictated story..."></textarea>
+          <div id="prompt-behavior-hint" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:11.2px;color:var(--muted);min-height:18px;"></div>
+          <div class="row cols-2" style="margin-top:10px;align-items:end;">
             <div>
               <label class="fld">Review / Product Mode</label>
               <select id="in-is-review">
@@ -481,6 +483,15 @@
                 <option value="yes">Includes Product / Review</option>
               </select>
             </div>
+            <div>
+              <label class="fld">v2.1 Script Visual Mode</label>
+              <select id="in-visual-mode">
+                <option value="paired" selected>Visual 1 Line + Script 1 Line (Same Beat)</option>
+                <option value="none">Clean Script Only (No Visual — Shots Bubble Only)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row cols-2" style="margin-top:10px;align-items:end;">
             <div id="wrap-product" class="hidden">
               <label class="fld">Product / Brand Name</label>
               <input type="text" id="in-product" placeholder="e.g. Head & Shoulders">
@@ -524,9 +535,10 @@
             <div>
               <label class="fld">Duration</label>
               <select id="in-duration">
+                <option value="auto" selected>Auto (Follow Story)</option>
                 <option value="15s">15s</option>
                 <option value="30s">30s</option>
-                <option value="60s" selected>60s</option>
+                <option value="60s">60s</option>
                 <option value="90s+">90s+</option>
               </select>
             </div>
@@ -537,6 +549,7 @@
                 <option value="On Camera: Full Script">On Camera: Full Script</option>
                 <option value="On Camera: Bullet Points">On Camera: Bullet Points</option>
                 <option value="Visual + Text">Visual + Text</option>
+                <option value="AI Video">AI Video</option>
               </select>
             </div>
           </div>
@@ -618,7 +631,7 @@
               <textarea data-side="v21" data-fld="hook" id="v21-hook"></textarea>
             </div>
             <div class="ab-field">
-              <label><span>Script / Body</span><span id="v21-wc"></span></label>
+              <label><span>Script / Body</span><span style="display:flex;align-items:center;gap:6px;"><button type="button" class="pill-btn" id="btn-toggle-visual-preview" style="padding:1px 7px;font-size:9.5px;text-transform:none;letter-spacing:0;">Strip [Visual]</button><span id="v21-wc"></span></span></label>
               <textarea class="tall" data-side="v21" data-fld="body" id="v21-body"></textarea>
             </div>
             <div class="ab-field">
@@ -742,7 +755,13 @@ const POINT_BUDGETS = {
   '90s+': '90s+ Point Budget (6–8 layered points): Hook -> relatable setup -> layered breakdown -> big-picture perspective & comparison -> natural CTA (~190–250 words).',
 };
 
-const DURATION_SEC = { '15s': 15, '30s': 30, '60s': 60, '90s+': 105 };
+const DURATION_SEC = { auto: 60, '15s': 15, '30s': 30, '60s': 60, '90s+': 105 };
+const BEHAVIOR_LABELS = {
+  spark: 'Short Spark',
+  command: 'Command Brief',
+  bullets: 'Bullet Outline',
+  story_dump: 'Long Story Dump',
+};
 
 function defaultState(){
   return {
@@ -763,6 +782,7 @@ function defaultState(){
       poolWeights: {},
       hookVibeScores: { curiosity:0, story:0, fact:0, bold:0, value:0 },
       depthScores: { straightforward:0, breakdown:0, perspective:0 },
+      promptBehaviorScores: { spark:0, command:0, bullets:0, story_dump:0 },
       editLessons: [],
       completedScripts: 0,
       totalHooksPicked: 0,
@@ -794,6 +814,7 @@ function loadState(){
         subStatDeltas: { ...d.learning.subStatDeltas, ...(s.learning?.subStatDeltas || {}) },
         hookVibeScores: { ...d.learning.hookVibeScores, ...(s.learning?.hookVibeScores || {}) },
         depthScores: normalizeDepthScores(s.learning?.depthScores),
+        promptBehaviorScores: { ...d.learning.promptBehaviorScores, ...(s.learning?.promptBehaviorScores || {}) },
         poolWeights: s.learning?.poolWeights || {},
         editLessons: Array.isArray(s.learning?.editLessons) ? s.learning.editLessons : [],
       },
@@ -807,6 +828,7 @@ let currentStep = 1;
 let currentHooks = [];
 let selectedHookIdx = 0;
 let activeRunId = null;
+let manualDurationPicked = false;
 let busy = false;
 let editTimers = {};
 
@@ -889,9 +911,13 @@ function recordHookPick(vibe){
   (state.hp.pool||[]).forEach(tag => lr.poolWeights[tag] = Math.min(20, (Number(lr.poolWeights[tag])||0)+0.5));
   saveState(); renderLearning();
 }
-function recordScriptKept(depth){
+function recordScriptKept(depth, behaviorType){
   const lr = state.learning;
   lr.depthScores[depth] = (Number(lr.depthScores[depth])||0) + 1;
+  if(behaviorType){
+    if(!lr.promptBehaviorScores) lr.promptBehaviorScores = { spark:0, command:0, bullets:0, story_dump:0 };
+    lr.promptBehaviorScores[behaviorType] = (Number(lr.promptBehaviorScores[behaviorType])||0) + 1;
+  }
   lr.completedScripts = (Number(lr.completedScripts)||0) + 1;
   (state.hp.pool||[]).forEach(tag => lr.poolWeights[tag] = Math.min(20, (Number(lr.poolWeights[tag])||0)+0.5));
   saveState(); renderLearning();
@@ -958,6 +984,7 @@ function getFormInput(){
   return {
     topic: $('#in-topic').value.trim(),
     isReview: $('#in-is-review').value === 'yes',
+    visualMode: $('#in-visual-mode').value || 'paired',
     productName: $('#in-product').value.trim(),
     placement: $('#in-placement').value,
     platform: $('#in-platform').value,
@@ -989,17 +1016,119 @@ function getV21Archetype(inp){
   return 'Human-Touch Structured Breakdown: Lead with an immediate relatable hook -> crisp distinct points paired with concrete everyday examples -> 1 honest caveat -> natural low-pressure CTA.';
 }
 
-function getV21ShotRule(inp){
+function detectPromptBehavior(text){
+  const raw = String(text || '').trim();
+  const words = wc(raw);
+  const estSec = Math.max(10, Math.round(words / 2.3));
+  const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
+  const bulletLines = lines.filter(l => /^(?:[-*•]+|\d+[.)])\s+/.test(l)).length;
+  const isCommand = /^(?:buat(?:kan)?|tulis(?:kan)?|tolong\s+buat|cadang(?:kan)?|create|write|make|give me|draft)\b/i.test(raw) || /\b(?:buatkan saya|skrip untuk|write me a script|paid review untuk)\b/i.test(raw);
+  if(words >= 100) return { type:'story_dump', label:BEHAVIOR_LABELS.story_dump, words, estSec, bulletCount:bulletLines };
+  if(bulletLines >= 2) return { type:'bullets', label:BEHAVIOR_LABELS.bullets, words, estSec, bulletCount:bulletLines };
+  if(isCommand && words < 100) return { type:'command', label:BEHAVIOR_LABELS.command, words, estSec, bulletCount:0 };
+  return { type:'spark', label:BEHAVIOR_LABELS.spark, words, estSec, bulletCount:0 };
+}
+
+function resolveDurationBudget(inp, behavior){
+  const b = behavior || detectPromptBehavior(inp.topic);
+  if(inp.duration === 'auto'){
+    if(b.type === 'story_dump'){
+      const minW = Math.max(150, Math.round(b.words * 0.85));
+      const maxW = Math.min(850, Math.round(b.words * 1.08));
+      const durSec = Math.round(Math.min(850, b.words) / 2.3);
+      return {
+        label: `Auto (~${durSec}s)`,
+        durationSec: durSec,
+        maxTokens: 3800,
+        shootTokens: 2000,
+        budgetRule: `AUTO (FOLLOW STORY — KEEP ALL BEATS): User gave a ~${b.words}-word story. Target ~${minW}–${maxW} words (~${durSec}s spoken). PRESERVE 100% of the story arc (beginning -> middle/turning point -> climax -> ending) — NEVER cut the second half! Polish phrasing & flow naturally without dropping plot beats.`
+      };
+    }
+    if(b.type === 'bullets'){
+      const n = Math.max(2, b.bulletCount);
+      const minW = Math.max(70, n * 28);
+      const maxW = Math.min(350, n * 38);
+      const durSec = Math.round(((minW + maxW) / 2) / 2.3);
+      return {
+        label: `Auto (~${durSec}s)`,
+        durationSec: durSec,
+        maxTokens: 3000,
+        shootTokens: 1600,
+        budgetRule: `AUTO (FOLLOW BULLET OUTLINE): User gave ${n} bullet points. Target ~${minW}–${maxW} words (~${durSec}s). Keep EVERY single bullet point in sequence and expand each into a crisp, natural spoken beat.`
+      };
+    }
+    return {
+      label: 'Auto (60s)',
+      durationSec: 60,
+      maxTokens: 2800,
+      shootTokens: 1400,
+      budgetRule: POINT_BUDGETS['60s'],
+    };
+  }
+  const durSec = DURATION_SEC[inp.duration] || 60;
+  const baseRule = POINT_BUDGETS[inp.duration] || POINT_BUDGETS['60s'];
+  const keepArc = b.type === 'story_dump'
+    ? `\n- KEEP FULL STORY ARC: User provided a ~${b.words}-word story. Because a fixed ${inp.duration} target was chosen, tighten wording cleanly across EVERY beat so the BEGINNING, CLIMAX, and ENDING are ALL still present — NEVER amputate the second half!`
+    : '';
+  return {
+    label: inp.duration,
+    durationSec: durSec,
+    maxTokens: 2800,
+    shootTokens: 1400,
+    budgetRule: baseRule + keepArc,
+  };
+}
+
+function getPromptBehaviorRule(behavior){
+  if(behavior.type === 'story_dump'){
+    return `INPUT TYPE — LONG STORY DUMP (~${behavior.words} words): Treat the user's text as a complete lived story (possibly voice-dictated). Preserve 100% of key events, emotions, names, turning points, and the ending. NEVER drop the second half of the story.`;
+  }
+  if(behavior.type === 'bullets'){
+    return `INPUT TYPE — BULLET OUTLINE (${behavior.bulletCount} bullets): Keep EVERY bullet point in order and weave them smoothly into natural spoken phrasing.`;
+  }
+  if(behavior.type === 'command'){
+    return `INPUT TYPE — COMMAND / BRIEF: Follow the user's explicit request/angle closely, but DO NOT echo directive wording (e.g. "Buatkan saya skrip...") inside the spoken script.`;
+  }
+  return `INPUT TYPE — SHORT SPARK (${behavior.words} words): User gave only a short topic/product spark. Expand thoughtfully using +humbaprint DNA, relatable everyday angles, and concrete grounded details — never scold the user for a short prompt.`;
+}
+
+function getV21ShotRule(inp, durSec){
+  if(inp.style === 'AI Video') return 'AI VIDEO MODE: Output 4–6 scenes and 8–14 copy-paste-ready 9:16 vertical AI Video Generation Prompts (consistent visual style & subject/product, camera motion, lighting, action, ready for Veo/Kling/Sora/Runway). Write each prompt cleanly in English with "9:16 vertical" framing.';
   if(inp.style === 'Visual + Text') return '1 shot = 1 point rhythm (or dual-layer caption beats). Suggest 4–6 scenes and 10–14 concise shots matching each visual beat.';
-  if(inp.duration === '15s') return 'Target 2–3 scenes, 5–7 crisp fast shots (~2–3s/shot).';
-  if(inp.duration === '30s') return 'Target 3–4 scenes, 7–9 purposeful shots (~3.5–4s/shot).';
-  if(inp.duration === '90s+') return 'Target 4–6 scenes, 11–14 shots (~7–9s/beat) mixing talking head/host with visual proof, data/UI cards, and reaction beats.';
+  if(durSec <= 20) return 'Target 2–3 scenes, 5–7 crisp fast shots (~2–3s/shot).';
+  if(durSec <= 40) return 'Target 3–4 scenes, 7–9 purposeful shots (~3.5–4s/shot).';
+  if(durSec >= 130) return `Long-form Auto story (~${durSec}s): target 6–8 scenes, 14–20 visual beats (~${Math.round(durSec/17)}–${Math.round(durSec/14)}s/beat) covering beginning, turning point, climax, and ending — do NOT stop halfway through the script.`;
+  if(durSec >= 85) return 'Target 4–6 scenes, 11–14 shots (~7–9s/beat) mixing talking head/host with visual proof, data/UI cards, and reaction beats.';
   return 'Target 4–5 scenes, 11–13 shots (~4.5–5.5s/shot). Give 2–3 concrete framing/proof/sensory shots per key script beat.';
 }
 
-function buildHooksPrompt(inp){
+function renderPromptBehaviorHint(){
+  const box = $('#prompt-behavior-hint');
+  if(!box) return;
+  const raw = $('#in-topic').value.trim();
+  if(!raw){ box.innerHTML = ''; return; }
+  const b = detectPromptBehavior(raw);
+  const autoNote = (b.type === 'story_dump' && !manualDurationPicked)
+    ? `<span class="tag win-v21">Auto-switched to Follow Story (~${b.estSec}s)</span>`
+    : (b.type === 'story_dump' && $('#in-duration').value !== 'auto'
+        ? `<span class="tag win-tie">Fixed ${esc($('#in-duration').value)} — v2.1 will compress, never drop ending</span>`
+        : '');
+  box.innerHTML = `<span class="tag win-v20">Detected: ${esc(b.label)}</span><span>${b.words} words · ~${b.estSec}s spoken</span>${autoNote}`;
+  if(b.type === 'story_dump' && !manualDurationPicked){
+    $('#in-duration').value = 'auto';
+  }
+}
+
+function buildHooksPrompt(inp, behavior){
   const lang = getEffectiveLang();
   const pb = PLATFORM_PLAYBOOKS[inp.platform] || PLATFORM_PLAYBOOKS.TikTok;
+  const inputLabel = behavior.type === 'story_dump'
+    ? `USER STORY DUMP (~${behavior.words} words — preserve its true core story, craft hooks that tease it without spoiling the ending)`
+    : behavior.type === 'bullets'
+      ? 'USER BULLET OUTLINE'
+      : behavior.type === 'command'
+        ? 'USER COMMAND BRIEF'
+        : 'TOPIC / SHORT SPARK';
   return `You are +humba's Hook Architect. Craft 5 DISTINCT scroll-stopping opening hooks (0–3s).
 LANGUAGE RULE (STRICT): Write STRICTLY in "${lang}". Never inject unrequested regional dialects or random non-Latin/CJK characters.
 ${buildPersonaBlock(V21_PERSONAS)}
@@ -1008,7 +1137,8 @@ ${buildPersonaBlock(V21_PERSONAS)}
 ${state.hp.guardrails ? `- GUARDRAILS (DO NOT SAY): ${state.hp.guardrails}` : ''}
 - Learned Preferences:\n${learningPromptBlock()}
 - Platform: ${pb.script}
-- Topic / Idea: "${inp.topic}"
+${inp.visualMode === 'none' ? '- CLEAN HOOKS ONLY: Zero [visual], [camera], or bracketed stage directions inside hook text — pure spoken words only.' : ''}
+- ${inputLabel}: """\n${inp.topic}\n"""
 ${inp.isReview && inp.productName ? `- Product: "${inp.productName}" (placement: ${inp.placement})` : ''}
 ${inp.notes ? `- Extra Details: "${inp.notes}"` : ''}
 
@@ -1027,10 +1157,13 @@ function buildBeforeScriptPrompt(inp, chosenHook){
   const pb = PLATFORM_PLAYBOOKS[inp.platform] || PLATFORM_PLAYBOOKS.TikTok;
   const styleRule = inp.style === 'On Camera: Bullet Points'
     ? 'FORMAT: Ultra-short talking-cue bullet points starting with "• ".'
-    : (inp.style === 'Visual + Text' ? 'FORMAT: Concise Visual Beats paired with On-Screen Text Overlays.' : 'FORMAT: Full word-for-word spoken script ready to read aloud.');
+    : (inp.style === 'AI Video'
+        ? 'FORMAT (AI VIDEO): Write natural spoken narration / AI voiceover beats suited for 9:16 AI-generated video visuals.'
+        : (inp.style === 'Visual + Text' ? 'FORMAT: Concise Visual Beats paired with On-Screen Text Overlays.' : 'FORMAT: Full word-for-word spoken script ready to read aloud.'));
   const revRule = inp.isReview
     ? `REVIEW / PROMO (${inp.placement.toUpperCase()}): Feature "${inp.productName||'the product'}".`
     : 'Normal non-promotional content.';
+  const legacyDur = inp.duration === 'auto' ? '60s' : inp.duration;
   return `You are +humba's creative research & scripting partner.
 LANGUAGE RULE (CRITICAL): Write ALL outputs strictly in "${lang}" with natural speaking rhythm.
 ${buildPersonaBlock(BASE_PERSONAS)}
@@ -1039,7 +1172,7 @@ ${buildPersonaBlock(BASE_PERSONAS)}
 ${state.hp.guardrails ? `- GUARDRAILS: ${state.hp.guardrails}` : ''}
 SILENT MODULE LEARNING PROFILE:
 ${learningPromptBlock()}
-- ${POINT_BUDGETS[inp.duration]}
+- ${POINT_BUDGETS[legacyDur]}
 - Content Depth: ${inp.depth}
 - ${styleRule}
 - ${pb.script}
@@ -1053,13 +1186,25 @@ Return ONLY valid JSON:
 {"hook":"...","body":"...(use \\n\\n between beats)","cta":"...","caption":"..."}`;
 }
 
-function buildAfterScriptPrompt(inp, chosenHook){
+function buildAfterScriptPrompt(inp, chosenHook, behavior, budget){
   const lang = getEffectiveLang();
   const pb = PLATFORM_PLAYBOOKS[inp.platform] || PLATFORM_PLAYBOOKS.TikTok;
   const styleRule = inp.style === 'On Camera: Bullet Points'
     ? 'FORMAT: Ultra-short ~5-word natural talking-cue bullets starting with "• ".'
-    : (inp.style === 'Visual + Text' ? 'FORMAT: Concise Visual Beats paired with natural On-Screen Text (dual-layer narrator + dialogue cue when helpful).' : 'FORMAT: Natural word-for-word spoken script ready to read aloud, with light [visual/UI cue] markers in brackets.');
+    : (inp.style === 'AI Video'
+        ? 'FORMAT (AI VIDEO): Write concise natural narration / AI voiceover beats paired cleanly with 9:16 AI-generatable visual scenes.'
+        : (inp.style === 'Visual + Text' ? 'FORMAT: Concise Visual Beats paired with natural On-Screen Text (dual-layer narrator + dialogue cue when helpful).' : 'FORMAT: Natural word-for-word spoken script ready to read aloud.'));
+  const visualCueRule = inp.visualMode === 'none'
+    ? 'STRICT NO-VISUAL RULE: Do NOT include ANY [visual], [UI], [scene], or bracketed stage directions inside "hook", "body", or "cta"! Output 100% pure spoken words only — all visual/camera directions belong strictly in the Shot Plan.'
+    : 'PAIRED LINE-BY-LINE VISUAL FORMAT (STRICT): Format "hook" and every beat in "body" as exactly 2 lines inside the SAME paragraph:\n  Line 1: [Visual: short concrete visual/framing cue]\n  Line 2: Exact spoken dialogue for this beat.\n  Separate each beat with a blank line (\\n\\n). NEVER insert [brackets] in the middle of a spoken sentence! Keep "cta" clean or paired the same way.';
   const isDeferredPivot = inp.isReview && (inp.placement === 'middle' || inp.placement === 'end');
+  const topicBlock = behavior.type === 'story_dump'
+    ? `USER STORY DUMP (KEEP 100% OF PLOT BEATS FROM START TO END):\n"""\n${inp.topic}\n"""`
+    : behavior.type === 'bullets'
+      ? `USER BULLET OUTLINE (KEEP EVERY BULLET):\n"""\n${inp.topic}\n"""`
+      : behavior.type === 'command'
+        ? `USER COMMAND BRIEF (FOLLOW INSTRUCTIONS, DO NOT ECHO COMMAND):\n"""\n${inp.topic}\n"""`
+        : `TOPIC / SHORT SPARK: "${inp.topic}"`;
   return `You are +humba's creative scripting partner using Module Learning v2.1 (Universal Human-Touch Mechanics learned from real-world short-form videos).
 LANGUAGE & REGISTER RULE (CRITICAL — INTERNATIONAL APP):
 - Write ALL outputs STRICTLY in "${lang}".
@@ -1072,6 +1217,9 @@ ${state.hp.guardrails ? `- GUARDRAILS (DO NOT SAY): ${state.hp.guardrails}` : ''
 SILENT MODULE LEARNING PROFILE:
 ${learningPromptBlock()}
 
+PROMPTING BEHAVIOR HANDLING (INCLUSIVE):
+- ${getPromptBehaviorRule(behavior)}
+
 HUMAN TOUCH & ANTI-CLICHÉ GUARDRAILS:
 - Avoid stiff AI clichés ("Stop scroll!", "In conclusion,", "Pertama, Kedua, Ketiga,", "Kesimpulannya,", "memang berbaloi", "sangat sedap dan berpatutan", "Don't wait! Grab now!").
 - Use concrete everyday observations, realistic timing/trade-offs, and short natural spoken sentences with breath pauses.
@@ -1082,12 +1230,13 @@ RECOMMENDED STRUCTURAL BEAT-MAP:
 - ${getV21Archetype(inp)}
 
 SETTINGS:
-- ${POINT_BUDGETS[inp.duration]}
+- ${budget.budgetRule}
 - Content Depth: ${inp.depth}
 - ${styleRule}
+- ${visualCueRule}
 - ${pb.script}
 - ${pb.copy}
-- Topic: "${inp.topic}"
+- ${topicBlock}
 ${chosenHook ? `- LOCKED CHOSEN HOOK: "${chosenHook.text}" [${chosenHook.vibe}]` : ''}
 ${inp.notes ? `- Extra Details / Direction: "${inp.notes}"` : ''}
 ${inp.isReview && inp.productName ? `- Featured Product: "${inp.productName}" (placement: ${inp.placement})` : ''}
@@ -1097,8 +1246,17 @@ Return ONLY valid JSON:
 }
 
 function buildBeforeShootPrompt(inp, s){
+  if(inp.style === 'AI Video'){
+    return `You are +humba's AI Video Prompt Director. Turn this script into 4 to 8 copy-paste-ready 9:16 vertical AI Video Generation Prompts (ready for Veo, Kling, Sora, Runway, or HeyGen):
+- Topic: "${inp.topic}" | ${inp.platform} · ${inp.duration === 'auto' ? '60s' : inp.duration} · AI Video
+- Hook: "${s.hook}"
+- Script:\n"""\n${s.body}\n"""
+- CTA: "${s.cta}"
+Write each prompt in clean English prompt syntax describing consistent visual style, subject/product, camera motion, lighting/mood, action, and "9:16 vertical".
+Return ONLY a JSON array: ["Scene 1 (0–4s): ...", "Scene 2 (4–8s): ..."]`;
+  }
   return `You are +humba's Solo Shoot Director. Build a practical solo shotlist matching this script:
-- Topic: "${inp.topic}" | ${inp.platform} · ${inp.duration} · ${inp.style}
+- Topic: "${inp.topic}" | ${inp.platform} · ${inp.duration === 'auto' ? '60s' : inp.duration} · ${inp.style}
 - Hook: "${s.hook}"
 - Script:\n"""\n${s.body}\n"""
 - CTA: "${s.cta}"
@@ -1107,15 +1265,27 @@ Break into 4 to 8 clear camera shots in story order.
 Return ONLY a JSON array: ["Shot 1: ...", "Shot 2: ..."]`;
 }
 
-function buildAfterShootPrompt(inp, s){
+function buildAfterShootPrompt(inp, s, durSec){
+  if(inp.style === 'AI Video'){
+    return `You are +humba's AI Video Prompt Director (9:16 Scene Prompt Engine).
+Convert this finished script into scene-grouped, copy-paste-ready 9:16 vertical AI Video Generation Prompts (for Veo, Kling, Sora, Runway, or HeyGen):
+- Topic: "${inp.topic.slice(0,220)}" | ${inp.platform} · ~${durSec}s · AI Video
+- Hook: "${s.hook}"
+- Script:\n"""\n${s.body}\n"""
+- CTA: "${s.cta}"
+- ${getV21ShotRule(inp, durSec)}
+Write every prompt in crisp, ready-to-paste English prompt syntax with consistent subject/product identity, visual style, camera movement, lighting, action, and "9:16 vertical" (zero stray foreign/CJK characters).
+Return ONLY valid JSON:
+{"rhythm_label":"AI Scene Prompts (9:16)","scenes":[{"scene":"Scene 1 — Hook (0–3s)","shots":["9:16 vertical ...","..."]}]}`;
+  }
   return `You are +humba's Solo Shoot & Retention Director (Shot-to-Point Density Engine).
 Build a scene-grouped, solo-filmable shotlist strictly matching this script:
-- Topic: "${inp.topic}" | ${inp.platform} · ${inp.duration} · ${inp.style}
+- Topic: "${inp.topic.slice(0,220)}" | ${inp.platform} · ~${durSec}s · ${inp.style}
 - Hook: "${s.hook}"
 - Script:\n"""\n${s.body}\n"""
 - CTA: "${s.cta}"
 - Language: ${getEffectiveLang()} (no stray foreign/CJK characters)
-- ${getV21ShotRule(inp)}
+- ${getV21ShotRule(inp, durSec)}
 Write crisp, visual action/framing directions (do NOT copy-paste entire spoken paragraphs into each shot).
 Return ONLY valid JSON:
 {"rhythm_label":"short label","scenes":[{"scene":"Scene 1 — Hook (0–3s)","shots":["framing/action cue","..."]}]}`;
@@ -1152,6 +1322,8 @@ function renderLearning(){
   const td = Object.entries(lr.depthScores).sort((a,b)=>b[1]-a[1]).find(([,v])=>v>0);
   $('#lr-top-hook').textContent = th ? `${th[0]} (${th[1]})` : '—';
   $('#lr-top-depth').textContent = td ? `${td[0]} (${td[1]})` : '—';
+  const tb = Object.entries(lr.promptBehaviorScores || {}).sort((a,b)=>b[1]-a[1]).find(([,v])=>v>0);
+  $('#lr-top-behavior').textContent = tb ? `${BEHAVIOR_LABELS[tb[0]] || tb[0]} (${tb[1]})` : '—';
   $('#lr-deltas').innerHTML = Object.entries(lr.subStatDeltas).map(([k,v]) =>
     `<span class="delta-chip ${v>0?'pos':v<0?'neg':''}">${esc(k.replace(/[A-Z]/g,m=>' '+m[0]))}: ${v>0?'+':''}${v}</span>`
   ).join('');
@@ -1227,24 +1399,53 @@ function renderRunOutput(run){
   }
   if(run.v21){
     const s = run.v21.script;
-    $('#v21-hook').value = s.hook || '';
-    $('#v21-body').value = s.body || '';
-    $('#v21-cta').value = s.cta || '';
+    const hideVis = Boolean(run.v21.hideVisualPreview);
+    const hasVis = /^\[.*\]/m.test(s.body || '') || /^\[.*\]/m.test(s.hook || '') || /\[Visual:/i.test(s.body || '');
+    const stripFn = t => String(t || '')
+      .split(/\n{2,}/)
+      .map(block => block.split(/\n/).filter(line => !/^\s*\[[^\]]+\]\s*$/.test(line)).join('\n').replace(/\[Visual:[^\]]*\]\s*/gi, '').trim())
+      .filter(Boolean)
+      .join('\n\n');
+    const dispHook = hideVis ? stripFn(s.hook) : (s.hook || '');
+    const dispBody = hideVis ? stripFn(s.body) : (s.body || '');
+    const dispCta  = hideVis ? stripFn(s.cta)  : (s.cta || '');
+    $('#v21-hook').value = dispHook;
+    $('#v21-body').value = dispBody;
+    $('#v21-cta').value = dispCta;
+    $('#v21-hook').readOnly = hideVis;
+    $('#v21-body').readOnly = hideVis;
+    $('#v21-cta').readOnly = hideVis;
     $('#v21-caption').value = s.caption || '';
-    const words = wc(s.body);
+    const visBtn = $('#btn-toggle-visual-preview');
+    if(visBtn){
+      visBtn.classList.toggle('hidden', !hasVis && !hideVis);
+      visBtn.textContent = hideVis ? 'Show [Visual]' : 'Strip [Visual]';
+      visBtn.classList.toggle('warn', hideVis);
+    }
+    const words = wc(dispBody);
     $('#v21-wc').textContent = `${words} words`;
     const scenes = run.v21.shotPlan?.scenes || [];
     const totalShots = scenes.reduce((a, sc) => a + (sc.shots?.length || 0), 0);
-    const durSec = DURATION_SEC[run.input.duration] || 60;
+    const durSec = run.resolvedDurationSec || DURATION_SEC[run.input.duration] || 60;
     const avgSec = totalShots ? (durSec / totalShots).toFixed(1) + 's' : '—';
     $('#meta-v21').textContent = `${words} words · ${scenes.length} scenes / ${totalShots} shots (~${avgSec}/shot)`;
     $('#v21-shot-meta').textContent = `${run.v21.shotPlan?.rhythm_label || ''} · ~${avgSec}/shot`;
+    const isAiVideo = run.input.style === 'AI Video';
     $('#v21-shots').innerHTML = scenes.map(sc => `
       <div class="scene-card">
-        <div class="scene-title"><span>${esc(sc.scene)}</span><span>${(sc.shots||[]).length} shots</span></div>
-        <ul>${(sc.shots||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <div class="scene-title"><span>${esc(sc.scene)}</span><span>${(sc.shots||[]).length} ${isAiVideo?'prompts':'shots'}</span></div>
+        <ul>${(sc.shots||[]).map(x => `<li>${esc(x)}${isAiVideo?` <button type="button" class="btn" data-copy-prompt="${esc(x)}" style="padding:2px 7px;font-size:10px;margin-left:6px">Copy</button>`:''}</li>`).join('')}</ul>
       </div>
     `).join('');
+    if(isAiVideo){
+      $('#v21-shots').querySelectorAll('[data-copy-prompt]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const txt = btn.dataset.copyPrompt || '';
+          try{ await navigator.clipboard.writeText(txt); toast('AI scene prompt copied!'); }
+          catch{ toast('Copy failed — select text manually.'); }
+        });
+      });
+    }
   }
   $('#run-notes').value = run.notes || '';
   document.querySelectorAll('[data-win]').forEach(b => b.classList.toggle('amber', b.dataset.win === run.winner));
@@ -1257,9 +1458,10 @@ async function runGenerateHooks(){
   const inp = getFormInput();
   if(!inp.topic){ toast('Enter a video topic or story first.'); $('#in-topic').focus(); return; }
   if(busy) return;
-  busy = true; setStatus('Generating 5 distinct hooks...');
+  const behavior = detectPromptBehavior(inp.topic);
+  busy = true; setStatus(`Generating 5 hooks (${behavior.label})...`);
   try {
-    const { text } = await geminiGenerate([{ text: buildHooksPrompt(inp) }], { useSearch:false, jsonMode:true, maxTokens:950 });
+    const { text } = await geminiGenerate([{ text: buildHooksPrompt(inp, behavior) }], { useSearch:false, jsonMode:true, maxTokens:950 });
     const arr = parseJsonArr(text);
     currentHooks = arr.slice(0,5).map((h,i) => ({
       vibe: String(h?.vibe || ['curiosity','story','fact','bold','value'][i]).toLowerCase(),
@@ -1280,6 +1482,8 @@ async function runCraftScript(skipHook=false){
   if(!inp.topic){ toast('Enter a video topic or story first.'); return; }
   if(busy) return;
   const chosenHook = skipHook ? null : (currentHooks[selectedHookIdx] || null);
+  const behavior = detectPromptBehavior(inp.topic);
+  const budget = resolveDurationBudget(inp, behavior);
   busy = true;
   try {
     let v20 = null, v21 = null;
@@ -1290,16 +1494,16 @@ async function runCraftScript(skipHook=false){
       const bSh = parseJsonArr((await geminiGenerate([{ text: buildBeforeShootPrompt(inp, bS) }], { useSearch:false, jsonMode:true, maxTokens:1000 })).text);
       v20 = { script: bS, aiSnapshot: { ...bS }, shots: bSh };
 
-      setStatus('3/4 Generating v2.1 (Human Touch) script...');
-      const aS = parseJsonObj((await geminiGenerate([{ text: buildAfterScriptPrompt(inp, chosenHook) }], { useSearch:true, jsonMode:true, maxTokens:2800 })).text);
+      setStatus(`3/4 Generating v2.1 (${behavior.label} · ${budget.label}) script...`);
+      const aS = parseJsonObj((await geminiGenerate([{ text: buildAfterScriptPrompt(inp, chosenHook, behavior, budget) }], { useSearch:true, jsonMode:true, maxTokens:budget.maxTokens })).text);
       setStatus('4/4 Generating v2.1 Shot-to-Point plan...');
-      const aSh = parseJsonObj((await geminiGenerate([{ text: buildAfterShootPrompt(inp, aS) }], { useSearch:false, jsonMode:true, maxTokens:1400 })).text);
+      const aSh = parseJsonObj((await geminiGenerate([{ text: buildAfterShootPrompt(inp, aS, budget.durationSec) }], { useSearch:false, jsonMode:true, maxTokens:budget.shootTokens })).text);
       v21 = { script: aS, aiSnapshot: { ...aS }, shotPlan: aSh };
     } else {
-      setStatus('1/2 Generating v2.1 (Human Touch) script...');
-      const aS = parseJsonObj((await geminiGenerate([{ text: buildAfterScriptPrompt(inp, chosenHook) }], { useSearch:true, jsonMode:true, maxTokens:2800 })).text);
+      setStatus(`1/2 Generating v2.1 (${behavior.label} · ${budget.label}) script...`);
+      const aS = parseJsonObj((await geminiGenerate([{ text: buildAfterScriptPrompt(inp, chosenHook, behavior, budget) }], { useSearch:true, jsonMode:true, maxTokens:budget.maxTokens })).text);
       setStatus('2/2 Generating v2.1 Shot-to-Point plan...');
-      const aSh = parseJsonObj((await geminiGenerate([{ text: buildAfterShootPrompt(inp, aS) }], { useSearch:false, jsonMode:true, maxTokens:1400 })).text);
+      const aSh = parseJsonObj((await geminiGenerate([{ text: buildAfterShootPrompt(inp, aS, budget.durationSec) }], { useSearch:false, jsonMode:true, maxTokens:budget.shootTokens })).text);
       v21 = { script: aS, aiSnapshot: { ...aS }, shotPlan: aSh };
     }
     const run = {
@@ -1308,13 +1512,15 @@ async function runCraftScript(skipHook=false){
       model: MODEL,
       lang: getEffectiveLang(),
       persona: state.hp.persona,
+      behavior: behavior.type,
+      resolvedDurationSec: budget.durationSec,
       input: inp,
       chosenHook,
       v20, v21,
       winner: '', notes: '',
     };
     state.runs.unshift(run);
-    recordScriptKept(inp.depth);
+    recordScriptKept(inp.depth, behavior.type);
     renderRunOutput(run);
     setStatus(safeStorage.persistent
       ? 'Saved to localStorage! Edit any line to train Silent Learning.'
@@ -1369,6 +1575,7 @@ document.addEventListener('click', e => {
     if(found){
       $('#in-topic').value = found.input.topic;
       $('#in-is-review').value = found.input.isReview ? 'yes' : 'no';
+      $('#in-visual-mode').value = found.input.visualMode || 'paired';
       $('#in-product').value = found.input.productName || '';
       $('#in-placement').value = found.input.placement || 'middle';
       $('#in-platform').value = found.input.platform;
@@ -1432,6 +1639,8 @@ $('#btn-toggle-hp').addEventListener('click', () => {
   const hide = !$('#hp-body').classList.toggle('hidden');
   $('#btn-toggle-hp').textContent = hide ? 'Hide' : 'Show';
 });
+$('#in-topic').addEventListener('input', renderPromptBehaviorHint);
+$('#in-duration').addEventListener('change', () => { manualDurationPicked = true; renderPromptBehaviorHint(); });
 $('#in-is-review').addEventListener('change', syncReviewFields);
 $('#btn-to-setup').addEventListener('click', () => setStep(2));
 $('#btn-back-1').addEventListener('click', () => setStep(1));
@@ -1443,7 +1652,14 @@ $('#btn-craft-script').addEventListener('click', () => runCraftScript(false));
 $('#btn-skip-hooks').addEventListener('click', () => runCraftScript(true));
 $('#btn-edit-inputs').addEventListener('click', () => setStep(2));
 $('#btn-rerun').addEventListener('click', () => runCraftScript(false));
-$('#btn-new-run').addEventListener('click', () => { activeRunId=null; currentHooks=[]; $('#in-topic').value=''; $('#in-notes').value=''; setStatus(''); setStep(1); $('#in-topic').focus(); });
+$('#btn-toggle-visual-preview').addEventListener('click', () => {
+  const run = state.runs.find(r => r.id === activeRunId);
+  if(!run?.v21) return;
+  run.v21.hideVisualPreview = !run.v21.hideVisualPreview;
+  saveState();
+  renderRunOutput(run);
+});
+$('#btn-new-run').addEventListener('click', () => { activeRunId=null; currentHooks=[]; manualDurationPicked=false; $('#in-topic').value=''; $('#in-notes').value=''; $('#in-duration').value='auto'; $('#in-visual-mode').value='paired'; renderPromptBehaviorHint(); setStatus(''); setStep(1); $('#in-topic').focus(); });
 $('#btn-another').addEventListener('click', () => $('#btn-new-run').click());
 $('#btn-save-note').addEventListener('click', () => {
   const run = state.runs.find(r => r.id === activeRunId);
@@ -1482,6 +1698,7 @@ $('#import-file').addEventListener('change', async (e) => {
         subStatDeltas: { ...d.learning.subStatDeltas, ...(parsed.learning?.subStatDeltas || {}) },
         hookVibeScores: { ...d.learning.hookVibeScores, ...(parsed.learning?.hookVibeScores || {}) },
         depthScores: normalizeDepthScores(parsed.learning?.depthScores),
+        promptBehaviorScores: { ...d.learning.promptBehaviorScores, ...(parsed.learning?.promptBehaviorScores || {}) },
         poolWeights: parsed.learning?.poolWeights && typeof parsed.learning.poolWeights === 'object' ? parsed.learning.poolWeights : {},
         editLessons: Array.isArray(parsed.learning?.editLessons) ? parsed.learning.editLessons : [],
       },
