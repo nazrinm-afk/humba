@@ -90,3 +90,28 @@ Future **Module Learning** adjusts only the 3 highest-leverage adaptive levers r
 - All Gemini calls flow through `geminiGenerate` in `index.html` (or a future Firebase Cloud Function proxy).
 - **NEVER** hardcode a Gemini/Google API key (`AIza...`) in source code. Keep client keys strictly in device-local storage (`thumba:gemini_api_key`) until migrated to a backend proxy.
 - When changing model IDs or request payloads, verify the current model availability and API schema via live docs first.
+
+---
+
+## 4. Reference Video Dataset Protocol (`Module Video 1, 2, 3...`)
+
+Whenever the user uploads or points to a new `Module Video <N>` folder for Module Learning research:
+
+1. **Continuous Numbering Before Analysis**:
+   - First scan all existing `Module Video *` folders in the workspace to find the highest existing `Video <K>` number (e.g., `Module Video 1` ends at `Video 28`, so `Module Video 2` starts at `Video 29`, and so on continuously).
+   - **BEFORE** running any video analysis, rename all un-numbered files (long TikTok download IDs, `ScreenRecording_*`, `export_*`, etc.) sequentially to `Video <K>.<ext>`, preserving each file's original extension (`.mp4`, `.MP4`, `.mov`, `.MOV`). Never re-number files already named `Video <K>.<ext>`.
+2. **Uncut & Multi-Video Detection**:
+   - During analysis, always inspect the **true logical start and end** of each video rather than assuming the file is cleanly trimmed.
+   - Explicitly flag: (a) screen-recording loop tails at the start (e.g. `0:00–0:04` previous loop), (b) trailing trim tails at the end, and (c) multi-video FYP screen recordings (listing exact timestamps for each embedded video so the user can trim or split them cleanly).
+3. **Report Links & Traceability**:
+   - Always label every row and reference with its renamed `Video <K>` name and clickable `file://` link (URL-encoded) so the user can easily revise videos inside the project folder directly alongside the analysis.
+4. **Direct Ground-Truth Video Verification (Anti-Eviction Rule)**:
+   - NEVER batch multiple videos per `run_workflow` `flash` subagent — `read_file` in `flash` subagents can silently drop video bytes (`omitted: unavailable`) or evict earlier media mid-loop, causing hallucinated descriptions. Always verify/read videos **directly in the main agent** (or inspect only compressed lightweight MP4s, max 1–2 videos per turn) and confirm exact TikTok `@handle` watermark + opening hook before logging results.
+5. **Shot & Scene Pacing Analysis**:
+   - Always estimate `Scene Count`, `Shot Count`, `Avg Shot Duration`, and `Shot-to-Point Rhythm` (e.g., *1-shot continuous*, *1 scene = 1 point*, *rapid B-roll cuts*) for every studied video.
+6. **Real-World Landscape Mindset**:
+   - Treat `Module Video <N>` as a realistic late-2026 social media snapshot (mix of high-engagement and low-engagement posts), NOT "best videos to blindly copy" — note craft and retention cues objectively.
+7. **Language-Agnostic & Neutral Register Guardrail (International App)**:
+   - Reference videos (`Module Video 1, 2, 3...`) are studied strictly for **universal content mechanics** (structure, beat-maps, pacing, retention mechanics, shot-to-point density, and human-touch specificity) — NEVER as a language or dialect standard (`+humba` is an international app).
+   - Unless the user explicitly selects/types a regional dialect in `+humbaprint`, default Malay MUST be **neutral conversational KL Bahasa Melayu** (no unrequested regional slang such as Kedah `"habaq"` or Kelantanese), default English MUST be **neutral international/US everyday English** (no Malaysian/Singlish bleed), and any other language strictly follows `+humbaprint`'s `outputLanguage` + `Target Audience` (`Local` location vs `Global`).
+   - Enforce a strict script-cleanliness guardrail prohibiting stray foreign/CJK characters (e.g., `高原`) inside Latin-script outputs.

@@ -130,3 +130,22 @@ Locked at commit `62bafca` in `2list` `/index.html` (documented in `TAB_BAR_CONT
 1. **Inspect existing live code first**: Always grep/read the exact CSS/GLSL/SVG block in `index.html` before modifying any optical parameter.
 2. **Preserve locked numbers**: Do not "clean up" or approximate any locked constant (`K`, `RGB`, `Bev`, `Blur`, `Tint`, `Rim`, `Spec`, `Shd`, `DOM` sizes) unless the user explicitly asks to tune that specific constant.
 3. **Verify visually when possible**: Use `/browser` or Chrome DevTools MCP on a mobile viewport (e.g. `390×844`) to check WebGL console errors, shader compilation warnings, and live rendering before declaring a UI change complete.
+
+---
+
+## 8. Centralized UI Liquid Glass System (`HUMBA_LG` / `data-lg`)
+
+Single source of truth for **all general UI Liquid Glass** (`button`, `border`, `card`, `popup`) added across `+humba` so future screens never drift into ad-hoc CSS recipes.
+
+- **Registry & Engine**: `HUMBA_LG_DEFAULTS` + `window.HUMBA_LG` inside `index.html` (separate `#hlg-svg` filter defs, never touching locked specialty engines `#sphere-gl`, `#popup-gl`, Tab Bar Type A, Slide 1 Lens, Persona L1–L3, or Deck/Shoot `#list-lg-s2/s3`).
+- **Live Preview Storage Key**: `localStorage['thumba:lg_master_v1']` (synced live across tabs from the atomizer via the `storage` event).
+- **Mandatory One-Attribute Usage**:
+  - `data-lg="button"` — glass buttons / pills / icon circles (`data-lg-radius="keep"` preserves custom corner radius)
+  - `data-lg="border"` — hairline glass frames, chips, tags, or bordered inputs
+  - `data-lg="card"` — glass cards & panels
+  - `data-lg="popup"` — glass pop-ups & modals
+- **Option 2 Preset Model (`Global + Tab Overrides`)**:
+  - `global`: baseline preset shared across every `[data-lg]` surface (seeded from locked `LIST_LG_CFG`: `K=2.00 | RGB=11.5px | Bev=20% | Blur=0px | Tint=5% | Rim=7% | Spec=6% | Shd=38% | Rad=16px`).
+  - `presets.{button|border|card|popup}`: each has `override: false` by default (follows `global`). Setting `override: true` lets that surface diverge independently without duplicating CSS.
+- **Master Atomizer**: `liquid_glass_master_atomizer.html` (live Warm Obsidian preview of all 4 surfaces + `Global (All)` / `Button` / `Border` / `Card` / `Pop-Up` tabs + `Apply Live to +humba` + `Copy Config for Antigravity`).
+- **Strict Zero-Duplication Rule**: NEVER write one-off `backdrop-filter` CSS for a new button, border, card, or pop-up when the user asks for Liquid Glass — always attach `data-lg="..."` only.
