@@ -6872,8 +6872,8 @@ async function generateHooksWithAI(item){
     : 'PERSONAL ACCOUNT (first-person solo creator POV)';
   const pb = PLATFORM_PLAYBOOKS[item.platform] || PLATFORM_PLAYBOOKS.TikTok;
   const langRule = hp.outputLanguage?.trim()
-    ? `Write STRICTLY in "${hp.outputLanguage.trim()}" with authentic everyday rhythm.`
-    : `Match the user's natural language/dialect from their input & +humbaprint.`;
+    ? `LANGUAGE RULE (CRITICAL — INTERNATIONAL APP): Write STRICTLY in "${hp.outputLanguage.trim()}" with natural conversational phrasing and everyday rhythm. Do NOT inject unrequested regional dialects or stray foreign/CJK characters inside Latin-script outputs.`
+    : `LANGUAGE RULE (CRITICAL — INTERNATIONAL APP): Detect the user's natural language from their input & +humbaprint and write STRICTLY in THAT language using neutral everyday conversational register (e.g., neutral KL Malay for Malay unless a dialect is explicitly requested; neutral US/international English for English). Do NOT inject stray foreign/CJK characters inside Latin-script outputs.`;
   const depthMap = {
     straightforward: 'Straightforward & snappy benefits',
     breakdown: 'Feature-by-feature / ingredient breakdown',
@@ -6893,6 +6893,11 @@ ${hp.guardrails ? `- GUARDRAILS (DO NOT SAY): ${hp.guardrails}` : ''}
 
 MODULE LEARNING INSIGHTS:
 ${buildModuleLearningPromptBlock()}
+
+PRODUCTION / VISUAL CUE SEPARATION (CRITICAL — NO META-LEAKAGE):
+- Separate the user's STORY SUBSTANCE (what the viewer hears) from PRODUCTION / FORMAT / VISUAL DIRECTIONS (how the video is made, e.g., "nak buat animasi", "animasi stickman", "3D Pixar", "AI video", "cinematic", "gaya podcast", "b-roll").
+- NEVER break the fourth wall by mentioning the animation/visual medium or production request in spoken hooks (e.g., NEVER say "aku lukis stickman", "dalam bentuk animasi", "nak buat video AI", "guna stickman") UNLESS the video's actual topic is a tutorial on how to make animations/AI videos.
+- Jump straight into the story, tension, or insight as a real creator would speak on screen.
 
 CURRENT VIDEO BRIEF:
 - Platform Playbook: ${pb.script}
@@ -7045,6 +7050,7 @@ TIER 3 — CONTENT SETTINGS, DEPTH & POINT BUDGET (${isCustom ? 'CUSTOM OVERRIDE
 - Target Duration: ${effectiveDuration}
 - Delivery Style: ${effectiveStyle}
 - ${styleFormatRule}
+- PRODUCTION / VISUAL CUE SEPARATION (CRITICAL — NO META-LEAKAGE): Separate STORY SUBSTANCE from PRODUCTION/VISUAL DIRECTIONS in the user's prompt (e.g., "nak buat animasi", "animasi stickman", "3D", "AI video", "cinematic", "gaya podcast"). NEVER mention the animation/visual medium or directive phrasing inside spoken "hook", spoken dialogue lines of "body", "cta", or "caption" (unless the topic itself is a tutorial about making animations/AI videos). Instead, channel ALL visual/art-style/medium cues strictly into the \`[Visual: ...]\` line of each beat!
 ${effectiveCta ? `- Preferred CTA style: ${effectiveCta}` : ''}
 
 PLATFORM-NATIVE PLAYBOOK (${item.platform}):
@@ -7152,6 +7158,7 @@ ${langRule}
 - Opening Hook: "${item.hook || ''}"
 - Content Depth: ${depthKey}
 - Format: ${isBullets ? 'Ultra-short ~5-word bullet cue starting with "• "' : 'Natural spoken short-form video sentence/beat'}
+- Keep any visual/medium cues strictly inside [Visual: ...] lines (never mention "animasi", "stickman", "AI video", etc. in spoken dialogue unless it is a tutorial about making them).
 
 CURRENT LINES:
 ${numbered}
@@ -7184,10 +7191,12 @@ async function generateShootPlanAI(item){
   }
   const hp = space.humbaprint || {};
   const isAiVideo = item.videoStyle === 'AI Video';
+  const rawVisualCue = [item.raw, item.story, item.notes].filter(Boolean).join(' | ').trim().slice(0, 420);
   const prompt = isAiVideo
     ? `You are +humba's AI Video Prompt Director. Convert this finished Deck script into 4 to 8 copy-paste-ready 9:16 vertical AI Video Generation Prompts (ready for Veo, Kling, Sora, Runway, or HeyGen):
 - Title / Topic: "${item.title || item.raw || (item.story||'').slice(0,60)}"
 - Platform & Duration: ${item.platform} · ${item.targetDuration || '60s'} · AI Video
+${rawVisualCue ? `- Original Creator Prompt / Visual Direction (extract ANY art style, medium, or visual cues like "stickman animation", "3D Pixar", "cinematic B-roll" and enforce them consistently across every scene): "${rawVisualCue}"` : ''}
 - Hook (0–3s): "${item.hook || ''}"
 - Script / Beats:
 """
@@ -7204,6 +7213,7 @@ Return ONLY a JSON array of prompt strings: ["Scene 1 (0–4s): ...", "Scene 2 (
 - Title / Topic: "${item.title || item.raw || (item.story||'').slice(0,60)}"
 - Platform & Duration: ${item.platform} · ${item.targetDuration || '60s'}
 - Style: ${item.videoStyle || 'On Camera'}
+${rawVisualCue ? `- Original Creator Prompt / Visual Direction (extract ANY art style, medium, or visual cues like "stickman animation", "3D Pixar", "cinematic B-roll" and enforce them consistently across every scene): "${rawVisualCue}"` : ''}
 - Hook (0–3s): "${item.hook || ''}"
 - Script / Beats:
 """

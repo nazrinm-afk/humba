@@ -1136,6 +1136,12 @@ ${buildPersonaBlock(V21_PERSONAS)}
 - Niche: ${state.hp.niche || 'General'} | Audience: ${state.hp.scope==='global'?'Global':`Local (${state.hp.location||'Malaysia'})`}
 ${state.hp.guardrails ? `- GUARDRAILS (DO NOT SAY): ${state.hp.guardrails}` : ''}
 - Learned Preferences:\n${learningPromptBlock()}
+
+PRODUCTION / VISUAL CUE SEPARATION (CRITICAL — NO META-LEAKAGE):
+- Separate the user's STORY SUBSTANCE (what the viewer hears) from PRODUCTION / FORMAT / VISUAL DIRECTIONS (how the video is made, e.g., "nak buat animasi", "animasi stickman", "3D Pixar", "AI video", "cinematic", "gaya podcast", "b-roll").
+- NEVER break the fourth wall by mentioning the animation/visual medium or production request in spoken hooks (e.g., NEVER say "aku lukis stickman", "dalam bentuk animasi", "nak buat video AI", "guna stickman") UNLESS the video's actual topic is a tutorial on how to make animations/AI videos.
+- Jump straight into the story, tension, or insight as a real creator would speak on screen.
+
 - Platform: ${pb.script}
 ${inp.visualMode === 'none' ? '- CLEAN HOOKS ONLY: Zero [visual], [camera], or bracketed stage directions inside hook text — pure spoken words only.' : ''}
 - ${inputLabel}: """\n${inp.topic}\n"""
@@ -1219,6 +1225,7 @@ ${learningPromptBlock()}
 
 PROMPTING BEHAVIOR HANDLING (INCLUSIVE):
 - ${getPromptBehaviorRule(behavior)}
+- SILENT PRODUCTION-CUE SEPARATION (CRITICAL — NO META-LEAKAGE): Separate STORY SUBSTANCE from PRODUCTION/VISUAL DIRECTIONS in the user's prompt (e.g., "nak buat animasi", "animasi stickman", "3D", "AI video", "cinematic", "gaya podcast"). NEVER mention the animation/visual medium or directive phrasing inside spoken "hook", spoken dialogue lines of "body", "cta", or "caption" (unless the topic itself is a tutorial about making animations/AI videos). Channel ALL visual/art-style/medium cues strictly into \`[Visual: ...]\` lines!
 
 HUMAN TOUCH & ANTI-CLICHÉ GUARDRAILS:
 - Avoid stiff AI clichés ("Stop scroll!", "In conclusion,", "Pertama, Kedua, Ketiga,", "Kesimpulannya,", "memang berbaloi", "sangat sedap dan berpatutan", "Don't wait! Grab now!").
@@ -1246,9 +1253,11 @@ Return ONLY valid JSON:
 }
 
 function buildBeforeShootPrompt(inp, s){
+  const rawVisualCue = [inp.topic, inp.notes].filter(Boolean).join(' | ').trim().slice(0, 420);
   if(inp.style === 'AI Video'){
     return `You are +humba's AI Video Prompt Director. Turn this script into 4 to 8 copy-paste-ready 9:16 vertical AI Video Generation Prompts (ready for Veo, Kling, Sora, Runway, or HeyGen):
 - Topic: "${inp.topic}" | ${inp.platform} · ${inp.duration === 'auto' ? '60s' : inp.duration} · AI Video
+${rawVisualCue ? `- Original Creator Prompt / Visual Direction (extract ANY art style, medium, or visual cues like "stickman animation", "3D Pixar", "cinematic B-roll" and enforce them consistently across every scene): "${rawVisualCue}"` : ''}
 - Hook: "${s.hook}"
 - Script:\n"""\n${s.body}\n"""
 - CTA: "${s.cta}"
@@ -1257,6 +1266,7 @@ Return ONLY a JSON array: ["Scene 1 (0–4s): ...", "Scene 2 (4–8s): ..."]`;
   }
   return `You are +humba's Solo Shoot Director. Build a practical solo shotlist matching this script:
 - Topic: "${inp.topic}" | ${inp.platform} · ${inp.duration === 'auto' ? '60s' : inp.duration} · ${inp.style}
+${rawVisualCue ? `- Original Creator Prompt / Visual Direction (extract ANY art style, medium, or visual cues like "stickman animation", "3D Pixar", "cinematic B-roll" and enforce them consistently across every scene): "${rawVisualCue}"` : ''}
 - Hook: "${s.hook}"
 - Script:\n"""\n${s.body}\n"""
 - CTA: "${s.cta}"
@@ -1266,10 +1276,12 @@ Return ONLY a JSON array: ["Shot 1: ...", "Shot 2: ..."]`;
 }
 
 function buildAfterShootPrompt(inp, s, durSec){
+  const rawVisualCue = [inp.topic, inp.notes].filter(Boolean).join(' | ').trim().slice(0, 420);
   if(inp.style === 'AI Video'){
     return `You are +humba's AI Video Prompt Director (9:16 Scene Prompt Engine).
 Convert this finished script into scene-grouped, copy-paste-ready 9:16 vertical AI Video Generation Prompts (for Veo, Kling, Sora, Runway, or HeyGen):
 - Topic: "${inp.topic.slice(0,220)}" | ${inp.platform} · ~${durSec}s · AI Video
+${rawVisualCue ? `- Original Creator Prompt / Visual Direction (extract ANY art style, medium, or visual cues like "stickman animation", "3D Pixar", "cinematic B-roll" and enforce them consistently across every scene): "${rawVisualCue}"` : ''}
 - Hook: "${s.hook}"
 - Script:\n"""\n${s.body}\n"""
 - CTA: "${s.cta}"
@@ -1281,6 +1293,7 @@ Return ONLY valid JSON:
   return `You are +humba's Solo Shoot & Retention Director (Shot-to-Point Density Engine).
 Build a scene-grouped, solo-filmable shotlist strictly matching this script:
 - Topic: "${inp.topic.slice(0,220)}" | ${inp.platform} · ~${durSec}s · ${inp.style}
+${rawVisualCue ? `- Original Creator Prompt / Visual Direction (extract ANY art style, medium, or visual cues like "stickman animation", "3D Pixar", "cinematic B-roll" and enforce them consistently across every scene): "${rawVisualCue}"` : ''}
 - Hook: "${s.hook}"
 - Script:\n"""\n${s.body}\n"""
 - CTA: "${s.cta}"
