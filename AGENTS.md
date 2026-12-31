@@ -42,13 +42,16 @@
 
 ---
 
-## Trigger Automation — `+humba` v1 → Figma Handoff Reminder
-- **During v1 development:** Stay 100% code-first in Antigravity — do not suggest or open Figma workflows unless the user explicitly asks.
+## Trigger Automation — `+humba` v1 Completion (Visual Polish & Optional Figma)
+- **During v1 development:** Stay 100% code-first in Antigravity — do not alter locked visual design or suggest/open Figma workflows unless the user explicitly asks.
 - **Trigger phrases:** Whenever the user says `"Okay, version 1 is ready"`, `"version 1 is ready"`, `"v1 siap"`, `"version 1 dah siap"`, or clearly declares that **`+humba` v1 is complete/ready**:
-  - Proactively remind the user of their v1 → Figma plan and ask whether they want to connect `+humba` to Figma now, offering the two exact options:
-    1. **Runnable Code Layer (`send_code_to_figma`)** — import the exact live `+humba` code into Figma so they can click through and decide directly.
-    2. **Editable Design Layers (`generate_figma_design`)** — capture live screens from `localhost` into editable Figma frames for visual review & v2 redesign.
-  - Wait for the user's choice before running any Figma import.
+  - Proactively remind the user of their planned **3-step post-v1 polish workflow** and ask which step to run first:
+    1. **Full UI Itemization**: Inventory every screen & UI element across `+humba` (Home bubbles/logo, `Deck`, `Shoot`, `+humbaprint`, `Create`, `Plan`, `Notes`, `Copywriting`, `Settings`, pop-ups, etc.) before styling anything.
+    2. **Unified Master Design Atomizer (Click-to-Select Live Replica)**: Build ONE Master Atomizer with an exact interactive replica of `+humba` and **two control tabs** underneath (**`Liquid Glass Control Deck`** + **`Plain / Solid Control Deck`**) — letting the user click any itemized element directly on the replica to assign `Plain / Solid` vs `Liquid Glass` and tune both systems centrally (keeping `liquid_glass_master_atomizer.html` preserved).
+    3. **Optional Figma Handoff**: Ask whether they also want to connect `+humba` to Figma via either:
+       - **Runnable Code Layer (`send_code_to_figma`)** — import exact live `+humba` code to click through and decide directly.
+       - **Editable Design Layers (`generate_figma_design`)** — capture live screens from `localhost` into editable Figma frames for visual review & v2 redesign.
+  - Wait for the user's choice before executing any step.
 
 ---
 

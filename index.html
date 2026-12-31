@@ -1034,6 +1034,71 @@ html:not(.is-svg-lg) [data-lg]{
   -webkit-backdrop-filter:blur(var(--hlg-ios-blur,8px)) saturate(135%);
 }
 
+/* === Warm Ivory Light Theme (Storyteller Ivory) === */
+html.is-light-theme button{background:rgba(26,19,14,0.055);border-color:rgba(26,19,14,0.12);color:var(--ink)}
+html.is-light-theme button:hover{border-color:rgba(26,19,14,0.28)}
+html.is-light-theme button.primary{background:linear-gradient(135deg,var(--accent-hi),var(--accent));border-color:transparent;color:var(--accent-ink)}
+html.is-light-theme button.text-btn{background:transparent;border:0;color:#b45309}
+html.is-light-theme input,html.is-light-theme select,html.is-light-theme textarea{background:rgba(255,252,246,0.82);border-color:rgba(26,19,14,0.14);color:var(--ink)}
+html.is-light-theme .horizon-vignette{background:radial-gradient(circle at 50% 50%, transparent 36%, rgba(146,64,14,0.09) 90%)}
+html.is-light-theme .hp-incomplete-note{background:rgba(255,252,246,0.78)!important;color:#92400e!important;box-shadow:0 2px 10px rgba(62,39,18,0.14)}
+
+html.is-light-theme [data-lg]{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,calc(var(--hlg-spec,0.06) * 4.5 + 0.30)) 0%, rgba(255,252,246,0.08) 46%),
+    rgba(255,252,246,calc(var(--hlg-tint,0.05) * 3.5 + 0.16));
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.62),
+    inset 0 1px 0 rgba(255,255,255,0.85),
+    0 10px 26px rgba(62,39,18,calc(var(--hlg-shd,0.38) * 0.34));
+}
+html.is-light-theme [data-lg="border"]{
+  box-shadow:
+    inset 0 0 0 1.25px rgba(26,19,14,0.14),
+    inset 0 1px 0 rgba(255,255,255,0.85),
+    0 6px 18px rgba(62,39,18,0.10);
+}
+
+html.is-light-theme .settings-menu-row,html.is-light-theme .theme-preset-card{background:rgba(255,252,246,0.64)!important;border-color:rgba(26,19,14,0.10)!important;color:var(--ink)!important}
+html.is-light-theme .settings-menu-row:active{background:rgba(255,252,246,0.88)!important}
+html.is-light-theme .theme-preset-card.is-on{background:rgba(245,158,11,0.14)!important;border-color:rgba(180,83,9,0.45)!important}
+html.is-light-theme .theme-seg{background:rgba(26,19,14,0.06);border-color:rgba(26,19,14,0.10)}
+html.is-light-theme .theme-swatch-dot{border-color:rgba(26,19,14,0.22);box-shadow:0 1px 3px rgba(62,39,18,0.18)}
+html.is-light-theme .idea-card,html.is-light-theme .shot-item{background:rgba(255,252,246,0.64);border-color:rgba(26,19,14,0.10)}
+html.is-light-theme .pill-btn{background:rgba(26,19,14,0.055);color:var(--muted);border-color:rgba(26,19,14,0.12)}
+html.is-light-theme .tray-chip{background:rgba(255,252,246,0.72);border-color:rgba(26,19,14,0.14);color:var(--ink)}
+html.is-light-theme .tray-chip svg{stroke:var(--ink)}
+html.is-light-theme .tray-chip svg.is-solid{fill:var(--ink);stroke:none}
+html.is-light-theme .edit-slot{border-color:rgba(26,19,14,0.32);background:rgba(255,252,246,0.25)}
+html.is-light-theme .edit-slot-plus{color:rgba(26,19,14,0.35)}
+
+html.is-light-theme #plus-popup-backdrop.is-blank-canvas{background:linear-gradient(180deg, rgba(243,237,228,0.92) 0%, rgba(243,237,228,0.97) 55%, rgba(243,237,228,0.99) 100%)}
+html.is-light-theme .bc-kicker{color:rgba(26,19,14,0.46)}
+html.is-light-theme .bc-auto-title{color:#b45309}
+html.is-light-theme .bc-prompt::placeholder{color:rgba(26,19,14,0.28)}
+html.is-light-theme .bc-whisper{color:rgba(26,19,14,0.52)}
+html.is-light-theme .bc-whisper button{color:rgba(26,19,14,0.88);border-bottom-color:rgba(26,19,14,0.24)!important}
+html.is-light-theme .bc-whisper button.is-on{color:#b45309;border-bottom-color:#d97706!important}
+html.is-light-theme .bc-dock{border-top-color:rgba(26,19,14,0.10)}
+html.is-light-theme .bc-mic,html.is-light-theme .bc-next{background:rgba(26,19,14,0.06)!important;border-color:rgba(26,19,14,0.15)!important;color:var(--ink)!important}
+
+html.is-light-theme #read-overlay{background:var(--bg)}
+html.is-light-theme .t5-kicker{color:rgba(26,19,14,0.45)}
+html.is-light-theme .t5-edit-btn{background:rgba(245,158,11,0.18)!important;color:#92400e!important}
+html.is-light-theme .t5-title,html.is-light-theme .read-text.is-hook{color:#1a130e}
+html.is-light-theme .t5-whisper{color:rgba(26,19,14,0.52);border-bottom-color:rgba(26,19,14,0.10)}
+html.is-light-theme .t5-sec.is-caption{border-top-color:rgba(26,19,14,0.10)}
+html.is-light-theme .t5-copy-cap{color:rgba(26,19,14,0.52)!important}
+html.is-light-theme .read-text{color:rgba(26,19,14,0.88)}
+html.is-light-theme .read-text.is-closing{color:#92400e}
+html.is-light-theme .read-text.is-caption{color:rgba(26,19,14,0.62)}
+
+html.is-light-theme .lg-car-fg{background:rgba(255,252,246,0.58);box-shadow:inset 0 0 0 1px rgba(26,19,14,0.08)}
+html.is-light-theme .lg-car-card.is-center .lg-car-fg{background:linear-gradient(148deg, rgba(255,255,255,0.62) 0%, rgba(255,252,246,0.34) 58%, rgba(243,237,228,0.44) 100%);box-shadow:0 14px 32px rgba(62,39,18,0.14), inset 0 0 0 1px rgba(255,255,255,0.72)}
+html.is-light-theme .vcard.is-glass-draft{background:linear-gradient(155deg, rgba(255,255,255,0.64), rgba(255,252,246,0.38));box-shadow:0 10px 24px rgba(62,39,18,0.12), inset 0 0 0 1px rgba(255,255,255,0.75)}
+html.is-light-theme .lg-car-edit-cue{color:#92400e!important}
+html.is-light-theme .plus-popup-card.is-glass-orb{background:linear-gradient(155deg, rgba(255,255,255,0.78) 0%, rgba(255,252,246,0.62) 55%, rgba(245,158,11,0.10) 100%);color:var(--ink)}
+
 /* === Compact Icon-Only List View Toggle (Deck & Shoot: 3, 2, 5) === */
 .lv-toggle{
   display:inline-flex;align-items:center;gap:3px;padding:3px;
@@ -2636,11 +2701,23 @@ const APP_THEME_PRESETS = [
     id:'storyteller',
     name:'Storyteller Obsidian',
     sub:'Warm Obsidian · Amber Gold (Default)',
+    isLight:false,
     bg:'#0f0b0c', darker:'#181315', dark:'#221b1e', ink:'#f7f4f0', muted:'#9f9598',
     acc:'#f59e0b', hi:'#fde68a', lo:'#b45309', accInk:'#1a1004',
     acc2:'#fde68a', acc2Ink:'#1a1004',
     balance:'studio', greyLift:16, neonHue:111, intensity:25, motifOp:10, subGlow:0,
     swatches:['#0f0b0c','#221b1e','#f59e0b','#fde68a']
+  },
+  {
+    id:'storyteller_ivory',
+    name:'Storyteller Ivory',
+    sub:'Warm Ivory · Amber Gold (Light)',
+    isLight:true,
+    bg:'#f3ede4', darker:'#eae1d4', dark:'#e0d4c3', ink:'#1a130e', muted:'#736558',
+    acc:'#f59e0b', hi:'#fde68a', lo:'#b45309', accInk:'#1a1004',
+    acc2:'#92400e', acc2Ink:'#f3ede4',
+    balance:'studio', greyLift:16, neonHue:111, intensity:34, motifOp:14, subGlow:16,
+    swatches:['#f3ede4','#e0d4c3','#f59e0b','#92400e']
   },
   {
     id:'billie',
@@ -2707,7 +2784,7 @@ function thmClamp(n, lo, hi, fb){
 function clonePresetTheme(presetId){
   const p = APP_THEME_PRESETS.find(x => x.id === presetId) || APP_THEME_PRESETS[0];
   return {
-    presetId: p.id, balance: p.balance,
+    presetId: p.id, balance: p.balance, isLight: Boolean(p.isLight),
     bg: p.bg, darker: p.darker, dark: p.dark, ink: p.ink, muted: p.muted,
     acc: p.acc, hi: p.hi, lo: p.lo, accInk: p.accInk,
     acc2: p.acc2, acc2Ink: p.acc2Ink,
@@ -2724,8 +2801,9 @@ function loadAppTheme(){
     if(!saved || typeof saved !== 'object') return base;
     const pBase = clonePresetTheme(saved.presetId || 'storyteller');
     return {
-      presetId: ['storyteller','billie','graphite_coral','custom'].includes(saved.presetId) ? saved.presetId : pBase.presetId,
+      presetId: ['storyteller','storyteller_ivory','billie','graphite_coral','custom'].includes(saved.presetId) ? saved.presetId : pBase.presetId,
       balance: ['studio','layered','crisp'].includes(saved.balance) ? saved.balance : pBase.balance,
+      isLight: typeof saved.isLight === 'boolean' ? saved.isLight : Boolean(pBase.isLight),
       bg: thmValidHex(saved.bg, pBase.bg),
       darker: thmValidHex(saved.darker, pBase.darker),
       dark: thmValidHex(saved.dark, pBase.dark),
@@ -2762,14 +2840,34 @@ function saveAppTheme(){
 function applyAppTheme(cfg){
   const t = cfg || appTheme;
   const r = document.documentElement.style;
+  const isLight = Boolean(t.isLight || thmLuminance(t.bg) > 155);
+  document.documentElement.classList.toggle('is-light-theme', isLight);
   const isDefStory = (
+    !isLight &&
     t.presetId === 'storyteller' &&
     t.balance === 'studio' &&
     t.greyLift === 16 &&
     t.acc.toLowerCase() === '#f59e0b'
   );
   let subBg = t.bg, paper = t.darker, paper2 = t.dark, line = 'rgba(255,255,255,0.11)';
-  if(isDefStory){
+  if(isLight){
+    if(t.balance === 'studio'){
+      subBg = t.bg;
+      paper = 'rgba(255,252,246,0.72)';
+      paper2 = 'rgba(234,225,212,0.82)';
+      line = 'rgba(26,19,14,0.12)';
+    } else if(t.balance === 'layered'){
+      subBg = t.darker;
+      paper = 'rgba(255,252,246,0.86)';
+      paper2 = 'rgba(224,212,195,0.78)';
+      line = 'rgba(26,19,14,0.16)';
+    } else {
+      subBg = '#faf6f0';
+      paper = 'rgba(255,255,255,0.90)';
+      paper2 = 'rgba(26,19,14,0.06)';
+      line = 'rgba(26,19,14,0.18)';
+    }
+  } else if(isDefStory){
     subBg = '#0f0b0c'; paper = '#181315'; paper2 = '#221b1e';
   } else if(t.balance === 'studio'){
     subBg = thmMixHex('#060707', t.darker, t.greyLift / 220);
@@ -2908,10 +3006,12 @@ function applyAppTheme(cfg){
   const traceGlow = document.getElementById('cd-trace-glow');
   if(traceGlow) traceGlow.setAttribute('stroke', `rgba(${accRgb.join(',')},0.30)`);
 
-  const baseHex = isDefStory ? '#0f0b0c' : thmMixHex('#060707', t.darker, t.greyLift / 100);
+  const baseHex = isLight
+    ? (t.balance === 'crisp' ? '#faf6f0' : thmMixHex(t.bg, t.darker, t.greyLift / 220))
+    : (isDefStory ? '#0f0b0c' : thmMixHex('#060707', t.darker, t.greyLift / 100));
   r.setProperty('--home-bg-rgb', thmHexToRgb(baseHex).join(','));
   activeTheme = {
-    presetId: t.presetId, balance: t.balance,
+    presetId: t.presetId, balance: t.balance, isLight,
     isDefaultStoryteller: isDefStory, baseHex,
     acc: t.acc, hi: t.hi, lo: t.lo, accInk: effAccInk,
     acc2: t.acc2, acc2Ink: t.acc2Ink || thmContrastInk(t.acc2),
@@ -3320,6 +3420,7 @@ let homeAutoHideTimer = null;
 let homeRadialOpen = false, homeRadialMix = 0, homeRadialHub = { x: 0, y: 0 };
 let plusSingleTapTimer = null;
 const HOME_ICON_IMGS = {};
+const HOME_ICON_IMGS_DARK = {};
 
 function getEditSlots(){
   const validIds = new Set(BUBBLE_CATALOG.filter(b => b.id !== 'add').map(b => b.id));
@@ -3364,6 +3465,12 @@ function preloadHomeIcons(){
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
     HOME_ICON_IMGS[key] = img;
   };
+  const regSvgDark = (key, svgStr) => {
+    const img = new Image();
+    img.onload = () => { if(typeof scheduleHoneycomb === 'function') scheduleHoneycomb(); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+    HOME_ICON_IMGS_DARK[key] = img;
+  };
   BUBBLE_CATALOG.forEach(item => {
     const isSolid = item.icon.includes('is-solid');
     const inner = item.icon.replace(/^<svg[^>]*>/i, '').replace(/<\/svg>$/i, '');
@@ -3371,6 +3478,10 @@ function preloadHomeIcons(){
       ? `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="#ffffff">${inner}</svg>`
       : `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="${item.accent ? 2.4 : 1.9}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
     regSvg(item.id, svgStr);
+    const svgDark = isSolid
+      ? `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="#1a130e">${inner}</svg>`
+      : `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1a130e" stroke-width="${item.accent ? 2.4 : 1.9}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+    regSvgDark(item.id, svgDark);
   });
   // Dark ink '+' when center hub turns accent gold, plus 4 radial menu icons (Express, Camera, Text, Mic)
   regSvg('add_dark', `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1a1004" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`);
@@ -3378,6 +3489,10 @@ function preloadHomeIcons(){
   regSvg('rad_photo', `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`);
   regSvg('rad_text', `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`);
   regSvg('rad_voice', `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`);
+  regSvgDark('rad_express', `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1a130e" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`);
+  regSvgDark('rad_photo', `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1a130e" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`);
+  regSvgDark('rad_text', `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1a130e" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`);
+  regSvgDark('rad_voice', `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1a130e" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`);
 }
 preloadHomeIcons();
 
@@ -3630,11 +3745,17 @@ function initHomeBubbleOptics(){
     if(inten > 0.005){
       const spr = 0.55 + 0.58 * 0.95;
       const orbR = 145 * spr;
-      const orbA = inten * 0.56;
+      const orbA = inten * (th.isLight ? 0.72 : 0.56);
       const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, orbR);
-      rg.addColorStop(0, `rgba(${lr},${lg},${lb},${orbA.toFixed(3)})`);
-      rg.addColorStop(0.55, `rgba(${lr},${lg},${lb},${(orbA * 0.32).toFixed(3)})`);
-      rg.addColorStop(1, `rgba(${lr},${lg},${lb},0)`);
+      if(th.isLight){
+        rg.addColorStop(0, `rgba(${lr},${lg},${lb},${orbA.toFixed(3)})`);
+        rg.addColorStop(0.55, `rgba(180,83,9,${(orbA * 0.36).toFixed(3)})`);
+        rg.addColorStop(1, 'rgba(243,237,228,0)');
+      } else {
+        rg.addColorStop(0, `rgba(${lr},${lg},${lb},${orbA.toFixed(3)})`);
+        rg.addColorStop(0.55, `rgba(${lr},${lg},${lb},${(orbA * 0.32).toFixed(3)})`);
+        rg.addColorStop(1, `rgba(${lr},${lg},${lb},0)`);
+      }
       ctx.fillStyle = rg;
       ctx.fillRect(0, 0, W, H);
     }
@@ -3658,9 +3779,15 @@ function initHomeBubbleOptics(){
       for(let k = 0; k < 11; k++){
         const baseR = 46 + k * 28;
         const fade = Math.max(0.12, 1 - k * 0.075);
-        ctx.strokeStyle = k % 3 === 0
-          ? `rgba(${lr},${lg},${lb},${(mop * fade * 0.95).toFixed(3)})`
-          : `rgba(${wr},${wg},${wb},${(mop * fade * 0.55).toFixed(3)})`;
+        if(th.isLight){
+          ctx.strokeStyle = k % 3 === 0
+            ? `rgba(146,64,14,${(mop * fade * 0.92).toFixed(3)})`
+            : `rgba(26,19,14,${(mop * fade * 0.42).toFixed(3)})`;
+        } else {
+          ctx.strokeStyle = k % 3 === 0
+            ? `rgba(${lr},${lg},${lb},${(mop * fade * 0.95).toFixed(3)})`
+            : `rgba(${wr},${wg},${wb},${(mop * fade * 0.55).toFixed(3)})`;
+        }
         ctx.beginPath();
         const segs = 84;
         for(let s = 0; s <= segs; s++){
@@ -3735,11 +3862,13 @@ function initHomeBubbleOptics(){
       sctx.textAlign = 'center';
       sctx.textBaseline = 'top';
       const count = Math.min(MAX_BUBBLES, list.length);
+      const iconMap = th.isLight ? HOME_ICON_IMGS_DARK : HOME_ICON_IMGS;
       for(let i = count - 1; i >= 0; i--){
         const b = list[i];
         if(b.op < 0.02) continue;
         const x = cx + b.x, y = cy + b.y;
-        const img = HOME_ICON_IMGS[b.iconKey || b.item.id];
+        const imgKey = b.iconKey || b.item.id;
+        const img = iconMap[imgKey] || HOME_ICON_IMGS[imgKey];
         const isPlus = !!b.isMainZero;
         const isRadialSub = !!b.isRadialSub;
         const isRadialHub = !!b.isRadialHub;
@@ -3758,11 +3887,11 @@ function initHomeBubbleOptics(){
           sctx.beginPath(); sctx.arc(0, 0, hubR, 0, Math.PI * 2); sctx.fill();
           sctx.rotate(homeRadialMix * Math.PI * 0.25);
           const pSz = HOME_CFG.icoSz * 1.42 * b.sc;
-          const imgW = HOME_ICON_IMGS['add'];
+          const imgIdle = th.isLight ? HOME_ICON_IMGS_DARK['add'] : HOME_ICON_IMGS['add'];
           const imgD = th.accInkIsDark ? HOME_ICON_IMGS['add_dark'] : HOME_ICON_IMGS['add'];
-          if(imgW && imgW.complete && (1 - homeRadialMix) > 0.01){
+          if(imgIdle && imgIdle.complete && (1 - homeRadialMix) > 0.01){
             sctx.globalAlpha = b.op * (1 - homeRadialMix);
-            sctx.drawImage(imgW, -pSz * 0.5, -pSz * 0.5, pSz, pSz);
+            sctx.drawImage(imgIdle, -pSz * 0.5, -pSz * 0.5, pSz, pSz);
           }
           if(imgD && imgD.complete){
             sctx.globalAlpha = b.op * homeRadialMix;
@@ -3792,7 +3921,7 @@ function initHomeBubbleOptics(){
           }
           sctx.globalAlpha = b.op * 0.94;
           sctx.font = `700 ${(10.5 * b.sc).toFixed(1)}px -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif`;
-          sctx.fillStyle = '#ffffff';
+          sctx.fillStyle = th.isLight ? '#1a130e' : '#ffffff';
           sctx.fillText(b.label || '', 0, subIco * 0.34);
           sctx.restore();
           continue;
@@ -3829,7 +3958,9 @@ function initHomeBubbleOptics(){
           sctx.scale(b.lensScale, b.lensScale);
         }
         if(boostGlow > 0.02){
-          sctx.shadowColor = `rgba(255,255,255,${(boostGlow * 0.75 * b.op * dimFactor).toFixed(3)})`;
+          sctx.shadowColor = th.isLight
+            ? `rgba(180,83,9,${(boostGlow * 0.42 * b.op * dimFactor).toFixed(3)})`
+            : `rgba(255,255,255,${(boostGlow * 0.75 * b.op * dimFactor).toFixed(3)})`;
           sctx.shadowBlur = 10 * boostGlow;
         }
         if(img && img.complete && img.naturalWidth > 0){
@@ -3842,7 +3973,7 @@ function initHomeBubbleOptics(){
           sctx.globalAlpha = b.op * HOME_CFG.lblOp * Math.min(1, briAlpha * 1.05) * dimFactor;
           const fontSize = Math.max(7.5, 9.4 * b.sc);
           sctx.font = `600 ${fontSize.toFixed(1)}px -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif`;
-          sctx.fillStyle = '#ffffff';
+          sctx.fillStyle = th.isLight ? '#1a130e' : '#ffffff';
           sctx.fillText(b.item.label, 0, icoSize * 0.36);
         }
         if(b.item.id === 'ideas' && space.items.length > 0 && b.sc > 0.55){

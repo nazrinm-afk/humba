@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>+humba · Liquid Glass Master Atomizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font-sans:'Google Sans Flex','Google Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --bg:#0f0b0c;
+  --paper:#181315;
+  --paper-2:#221b1e;
+  --line:rgba(255,255,255,0.10);
+  --ink:#f7f4f0;
+  --muted:#9f9598;
+  --accent:#f59e0b;
+  --accent-hi:#fde68a;
+  --accent-lo:#b45309;
+  --accent-ink:#1a1004;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);
+  font-family:var(--font-sans);font-size:14px;-webkit-font-smoothing:antialiased;
+}
+button,input{font:inherit;-webkit-tap-highlight-color:transparent}
+.app{
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(340px,420px);
+  min-height:100dvh;
+}
+@media (max-width:960px){
+  .app{grid-template-columns:1fr;min-height:auto}
+}
+
+/* Left: Live Optical Preview Stage */
+.stage{
+  position:relative;overflow:hidden;min-height:620px;padding:28px 28px 40px;
+  display:flex;flex-direction:column;gap:22px;background:#0f0b0c;
+}
+#bg-canvas{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;
+}
+.plus-grid{
+  display:none;position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0.34;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 38 38'%3E%3Cpath d='M19 9.88v18.24M9.88 19h18.24' stroke='%23fde68a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size:38px 38px;background-position:center;
+}
+.stage.is-grid .plus-grid{display:block}
+.stage.is-bright{background:#f3ede4}
+.stage.is-bright .stage-kicker,.stage.is-bright .sample-lbl{color:rgba(20,16,12,0.62)}
+.stage.is-bright .stage-title{color:#1a130e}
+.stage.is-bright .plus-grid{
+  opacity:0.28;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 38 38'%3E%3Cpath d='M19 9.88v18.24M9.88 19h18.24' stroke='%231a130e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.stage-top{
+  position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:space-between;gap:12px;
+}
+.stage-kicker{
+  margin:0;font-size:10.5px;font-weight:800;letter-spacing:0.16em;
+  text-transform:uppercase;color:var(--accent);
+}
+.stage-title{margin:3px 0 0;font-size:20px;font-weight:750;letter-spacing:-0.02em}
+.stage-toggles{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill-toggle{
+  border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);
+  color:var(--ink);border-radius:999px;padding:6px 12px;font-size:11.5px;
+  font-weight:650;cursor:pointer;transition:all .16s ease;
+}
+.pill-toggle.is-on{
+  border-color:rgba(245,158,11,0.55);background:rgba(245,158,11,0.16);color:var(--accent-hi);
+}
+.stage.is-bright .pill-toggle{
+  border-color:rgba(20,16,12,0.18);background:rgba(20,16,12,0.06);color:#1a130e;
+}
+.stage.is-bright .pill-toggle.is-on{
+  border-color:rgba(180,83,9,0.5);background:rgba(245,158,11,0.22);color:#78350f;
+}
+
+/* Preview grid */
+.preview-grid{
+  position:relative;z-index:2;flex:1;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:22px;align-content:center;max-width:740px;width:100%;margin:0 auto;
+}
+@media (max-width:640px){
+  .preview-grid{grid-template-columns:1fr}
+}
+.sample-slot{
+  display:flex;flex-direction:column;gap:10px;cursor:pointer;
+}
+.sample-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.sample-lbl{
+  font-size:10.5px;font-weight:750;letter-spacing:0.12em;text-transform:uppercase;
+  color:rgba(255,255,255,0.52);display:flex;align-items:center;gap:6px;
+}
+.sample-slot.is-selected .sample-lbl{color:var(--accent-hi)}
+.stage.is-bright .sample-slot.is-selected .sample-lbl{color:#92400e}
+.sample-badge{
+  font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;
+  background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.62);
+}
+.sample-badge.is-custom{
+  background:rgba(245,158,11,0.2);color:var(--accent-hi);
+}
+.sample-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Centralized [data-lg] styling — identical contract to index.html */
+[data-lg]{
+  position:relative;
+  border-color:transparent;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,var(--hlg-spec,0.06)) 0%, rgba(255,255,255,0) 42%),
+    rgba(18,14,16,var(--hlg-tint,0.05));
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,var(--hlg-rim,0.07)),
+    inset 0 1px 0 rgba(253,230,138,calc(var(--hlg-spec,0.06) * 0.9)),
+    0 10px 28px rgba(0,0,0,var(--hlg-shd,0.38));
+}
+[data-lg="button"]{
+  --hlg-tint:var(--hlg-button-tint,0.05);
+  --hlg-rim:var(--hlg-button-rim,0.07);
+  --hlg-spec:var(--hlg-button-spec,0.06);
+  --hlg-shd:var(--hlg-button-shd,0.38);
+  --hlg-ios-blur:var(--hlg-button-ios-blur,8px);
+  border-radius:var(--hlg-button-rad,999px);
+}
+[data-lg="border"]{
+  --hlg-tint:var(--hlg-border-tint,0.03);
+  --hlg-rim:var(--hlg-border-rim,0.10);
+  --hlg-spec:var(--hlg-border-spec,0.05);
+  --hlg-shd:var(--hlg-border-shd,0.24);
+  --hlg-ios-blur:var(--hlg-border-ios-blur,6px);
+  border-radius:var(--hlg-border-rad,14px);
+  box-shadow:
+    inset 0 0 0 1.25px rgba(255,255,255,calc(var(--hlg-rim,0.10) * 1.35)),
+    inset 0 1px 0 rgba(253,230,138,calc(var(--hlg-spec,0.05) * 0.8)),
+    0 8px 22px rgba(0,0,0,var(--hlg-shd,0.24));
+}
+[data-lg="card"]{
+  --hlg-tint:var(--hlg-card-tint,0.05);
+  --hlg-rim:var(--hlg-card-rim,0.07);
+  --hlg-spec:var(--hlg-card-spec,0.06);
+  --hlg-shd:var(--hlg-card-shd,0.38);
+  --hlg-ios-blur:var(--hlg-card-ios-blur,8px);
+  border-radius:var(--hlg-card-rad,18px);
+}
+[data-lg="popup"]{
+  --hlg-tint:var(--hlg-popup-tint,0.07);
+  --hlg-rim:var(--hlg-popup-rim,0.06);
+  --hlg-spec:var(--hlg-popup-spec,0.04);
+  --hlg-shd:var(--hlg-popup-shd,0.36);
+  --hlg-ios-blur:var(--hlg-popup-ios-blur,18px);
+  border-radius:var(--hlg-popup-rad,24px);
+}
+html.is-svg-lg [data-lg]{
+  backdrop-filter:var(--hlg-filter, blur(var(--hlg-ios-blur,6px)));
+  -webkit-backdrop-filter:var(--hlg-filter, blur(var(--hlg-ios-blur,6px)));
+}
+html:not(.is-svg-lg) [data-lg]{
+  backdrop-filter:blur(var(--hlg-ios-blur,8px)) saturate(135%);
+  -webkit-backdrop-filter:blur(var(--hlg-ios-blur,8px)) saturate(135%);
+}
+
+/* Sample component internals */
+.demo-btn{
+  border:none;color:var(--ink);font-size:13px;font-weight:750;
+  padding:11px 18px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+}
+.demo-btn.is-amber{color:var(--accent-hi)}
+.demo-mic{
+  border:none;width:44px;height:44px;color:var(--ink);
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.demo-mic svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.95;fill:none}
+.demo-border-box{
+  padding:14px 16px;display:flex;flex-direction:column;gap:8px;width:100%;
+}
+.demo-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;
+  font-size:11.5px;font-weight:700;color:var(--accent-hi);width:fit-content;
+}
+.demo-card{
+  padding:20px;display:flex;flex-direction:column;gap:12px;min-height:152px;justify-content:space-between;
+}
+.demo-card-kicker{
+  font-size:10px;letter-spacing:0.15em;font-weight:800;color:var(--accent);text-transform:uppercase;
+}
+.demo-card-title{
+  font-size:17px;font-weight:750;line-height:1.25;letter-spacing:-0.02em;color:var(--ink);margin:0;
+}
+.demo-dots{display:flex;align-items:center;gap:5px}
+.demo-dot{width:5px;height:5px;border-radius:999px;background:rgba(255,255,255,0.22)}
+.demo-dot.is-on{width:16px;background:var(--accent)}
+.demo-popup{
+  padding:20px;display:flex;flex-direction:column;gap:12px;min-height:152px;justify-content:space-between;
+}
+.demo-popup-title{font-size:16px;font-weight:750;margin:0;color:var(--ink)}
+.demo-popup-sub{font-size:12.5px;line-height:1.45;color:rgba(255,255,255,0.68);margin:0}
+.demo-popup-actions{display:flex;justify-content:flex-end;gap:8px}
+.demo-solid-cta{
+  border:none;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:800;
+  background:linear-gradient(135deg,var(--accent-hi),var(--accent));color:var(--accent-ink);cursor:pointer;
+}
+.engine-note{
+  position:relative;z-index:2;font-size:11px;color:rgba(255,255,255,0.45);
+  text-align:center;margin:0;
+}
+.stage.is-bright .engine-note{color:rgba(20,16,12,0.5)}
+
+/* Right: Master Control Deck */
+.deck{
+  background:rgba(20,16,18,0.96);border-left:1px solid var(--line);
+  padding:22px 20px 28px;display:flex;flex-direction:column;gap:18px;
+}
+@media (max-width:960px){
+  .deck{border-left:none;border-top:1px solid var(--line)}
+}
+.tabs{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;
+  background:rgba(255,255,255,0.04);padding:4px;border-radius:12px;border:1px solid var(--line);
+}
+.tab-btn{
+  position:relative;border:none;background:transparent;color:var(--muted);
+  border-radius:8px;padding:8px 4px;font-size:11.5px;font-weight:700;cursor:pointer;
+  transition:all .16s ease;
+}
+.tab-btn.is-active{background:rgba(245,158,11,0.18);color:var(--accent-hi)}
+.tab-dot{
+  position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:999px;
+  background:var(--accent);display:none;
+}
+.tab-btn.has-override .tab-dot{display:block}
+.override-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--line);
+}
+.override-bar.is-hidden{display:none}
+.override-copy{font-size:12px;color:var(--muted);line-height:1.35}
+.override-copy strong{color:var(--ink)}
+.mode-switch{
+  display:flex;border-radius:999px;padding:3px;background:rgba(0,0,0,0.4);border:1px solid var(--line);
+}
+.mode-btn{
+  border:none;background:transparent;color:var(--muted);padding:5px 10px;
+  font-size:11px;font-weight:700;border-radius:999px;cursor:pointer;white-space:nowrap;
+}
+.mode-btn.is-on{background:var(--accent);color:var(--accent-ink)}
+
+.sliders{display:flex;flex-direction:column;gap:12px}
+.srow{display:flex;flex-direction:column;gap:5px}
+.srow-top{display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.srow-lbl{color:rgba(255,255,255,0.84);font-weight:650}
+.srow-val{color:var(--accent-hi);font-weight:750;font-variant-numeric:tabular-nums}
+.srow input[type="range"]{
+  -webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:999px;
+  background:rgba(255,255,255,0.12);outline:none;cursor:pointer;
+}
+.srow input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--accent);border:2px solid #0f0b0c;box-shadow:0 0 0 2px rgba(245,158,11,0.3);
+}
+.presets-row{display:flex;flex-wrap:wrap;gap:6px}
+.preset-btn{
+  border:1px solid var(--line);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.82);
+  border-radius:999px;padding:6px 10px;font-size:11px;font-weight:650;cursor:pointer;
+}
+.preset-btn:hover{border-color:rgba(245,158,11,0.45);color:var(--accent-hi)}
+.actions{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.act-primary{
+  border:none;border-radius:12px;padding:12px 16px;font-size:13px;font-weight:800;
+  background:linear-gradient(135deg,var(--accent-hi),var(--accent));color:var(--accent-ink);cursor:pointer;
+}
+.act-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act-sec{
+  border:1px solid var(--line);background:rgba(255,255,255,0.06);color:var(--ink);
+  border-radius:12px;padding:10px 12px;font-size:12px;font-weight:700;cursor:pointer;
+  text-decoration:none;text-align:center;
+}
+.act-sec:hover{border-color:rgba(255,255,255,0.28)}
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);
+  background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:12.5px;
+  padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;z-index:99;
+  transition:all .2s ease;box-shadow:0 8px 24px rgba(0,0,0,0.45);
+}
+.toast.is-shown{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="stage" id="stage">
+    <canvas id="bg-canvas"></canvas>
+    <div class="plus-grid"></div>
+
+    <div class="stage-top">
+      <div>
+        <p class="stage-kicker">+humba · Master Atomizer</p>
+        <h1 class="stage-title">Liquid Glass Control Deck</h1>
+      </div>
+      <div class="stage-toggles">
+        <button type="button" class="pill-toggle" id="btn-grid">Show + Grid</button>
+        <button type="button" class="pill-toggle" id="btn-theme">Light Backdrop</button>
+      </div>
+    </div>
+
+    <div class="preview-grid">
+      <div class="sample-slot" data-pick="button">
+        <div class="sample-head">
+          <span class="sample-lbl">Button · <code>data-lg="button"</code></span>
+          <span class="sample-badge" id="badge-button">Global</span>
+        </div>
+        <div class="sample-row">
+          <button type="button" class="demo-btn is-amber" data-lg="button">Generate Hooks →</button>
+          <button type="button" class="demo-btn" data-lg="button">Next</button>
+          <button type="button" class="demo-mic" data-lg="button" data-lg-radius="keep" style="border-radius:999px" aria-label="Mic">
+            <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sample-slot" data-pick="border">
+        <div class="sample-head">
+          <span class="sample-lbl">Border · <code>data-lg="border"</code></span>
+          <span class="sample-badge" id="badge-border">Global</span>
+        </div>
+        <div class="demo-border-box" data-lg="border">
+          <span class="demo-chip" data-lg="border" data-lg-radius="keep" style="border-radius:999px">TikTok · 30s · Story</span>
+          <span style="font-size:12.5px;color:rgba(255,255,255,0.72)">Hairline glass frame &amp; chip surface</span>
+        </div>
+      </div>
+
+      <div class="sample-slot" data-pick="card">
+        <div class="sample-head">
+          <span class="sample-lbl">Card · <code>data-lg="card"</code></span>
+          <span class="sample-badge" id="badge-card">Global</span>
+        </div>
+        <div class="demo-card" data-lg="card">
+          <div>
+            <div class="demo-card-kicker">Deck · Storyteller</div>
+            <p class="demo-card-title">The 1.5-second retention hook</p>
+          </div>
+          <div class="demo-dots">
+            <span class="demo-dot is-on"></span>
+            <span class="demo-dot"></span>
+            <span class="demo-dot"></span>
+            <span class="demo-dot"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sample-slot" data-pick="popup">
+        <div class="sample-head">
+          <span class="sample-lbl">Pop-Up · <code>data-lg="popup"</code></span>
+          <span class="sample-badge" id="badge-popup">Global</span>
+        </div>
+        <div class="demo-popup" data-lg="popup">
+          <div>
+            <p class="demo-popup-title">Add Keyword</p>
+            <p class="demo-popup-sub">Type or speak a story angle to weave into your script.</p>
+          </div>
+          <div class="demo-popup-actions">
+            <button type="button" class="demo-solid-cta">Save Angle</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="engine-note" id="engine-note">Detecting optical engine…</p>
+  </section>
+
+  <aside class="deck">
+    <div class="tabs" id="tabs">
+      <button type="button" class="tab-btn is-active" data-tab="global">Global</button>
+      <button type="button" class="tab-btn" data-tab="button">Button<span class="tab-dot"></span></button>
+      <button type="button" class="tab-btn" data-tab="border">Border<span class="tab-dot"></span></button>
+      <button type="button" class="tab-btn" data-tab="card">Card<span class="tab-dot"></span></button>
+      <button type="button" class="tab-btn" data-tab="popup">Pop-Up<span class="tab-dot"></span></button>
+    </div>
+
+    <div class="override-bar is-hidden" id="override-bar">
+      <div class="override-copy"><strong id="override-title">Button</strong> follows <strong>Global</strong> unless overridden.</div>
+      <div class="mode-switch">
+        <button type="button" class="mode-btn is-on" data-mode="global">Follow</button>
+        <button type="button" class="mode-btn" data-mode="custom">Custom</button>
+      </div>
+    </div>
+
+    <div class="sliders" id="sliders"></div>
+
+    <div class="presets-row">
+      <button type="button" class="preset-btn" data-preset="master">+humba Master</button>
+      <button type="button" class="preset-btn" data-preset="subtle">Editorial Subtle</button>
+      <button type="button" class="preset-btn" data-preset="frost">Frosted Pop-Up</button>
+      <button type="button" class="preset-btn" data-preset="reset">Reset All</button>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="act-primary" id="btn-apply">Apply Live to +humba</button>
+      <div class="act-row">
+        <button type="button" class="act-sec" id="btn-copy">Copy Config</button>
+        <a class="act-sec" href="./index.html" target="_blank" rel="noopener">Open +humba ↗</a>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const HUMBA_LG_KEY = 'thumba:lg_master_v1';
+  const TYPES = ['button', 'border', 'card', 'popup'];
+  const DEFAULT_RADIUS = { button: 999, border: 14, card: 18, popup: 24 };
+  const DEFAULTS = {
+    global: { k: 2.00, rgb: 11.5, bevel: 20, blur: 0.0, tint: 5, rim: 7, spec: 6, shadow: 38, radius: 16 },
+    presets: {
+      button: { override: false, k: 1.65, rgb: 5.0,  bevel: 24, blur: 0.8,  tint: 8, rim: 10, spec: 6, shadow: 32, radius: 999 },
+      border: { override: false, k: 1.50, rgb: 4.5,  bevel: 18, blur: 0.6,  tint: 3, rim: 12, spec: 5, shadow: 24, radius: 14  },
+      card:   { override: false, k: 2.00, rgb: 11.5, bevel: 20, blur: 0.0,  tint: 5, rim: 0,  spec: 6, shadow: 38, radius: 18  },
+      popup:  { override: false, k: 0.75, rgb: 2.5,  bevel: 14, blur: 18.0, tint: 7, rim: 6,  spec: 4, shadow: 36, radius: 24  }
+    }
+  };
+
+  const SLIDERS = [
+    { key: 'k',      label: 'K · Refraction',   min: 0,   max: 3.5, step: 0.05, unit: ''   },
+    { key: 'rgb',    label: 'RGB · Dispersion', min: 0,   max: 18,  step: 0.5,  unit: 'px' },
+    { key: 'bevel',  label: 'Bevel · Edge Zone',min: 4,   max: 50,  step: 1,    unit: '%'  },
+    { key: 'blur',   label: 'Blur · Frost',     min: 0,   max: 36,  step: 0.2,  unit: 'px' },
+    { key: 'tint',   label: 'Tint · Dark Fill', min: 0,   max: 55,  step: 1,    unit: '%'  },
+    { key: 'rim',    label: 'Rim · Edge Light', min: 0,   max: 35,  step: 1,    unit: '%'  },
+    { key: 'spec',   label: 'Spec · Top Gloss', min: 0,   max: 30,  step: 1,    unit: '%'  },
+    { key: 'shadow', label: 'Shadow · Depth',   min: 0,   max: 70,  step: 1,    unit: '%'  },
+    { key: 'radius', label: 'Radius · Corner',  min: 6,   max: 40,  step: 1,    unit: 'px' }
+  ];
+
+  const isBlink = /Chrome|CriOS|Edg|OPR/.test(navigator.userAgent || '');
+  const supportsUrlFilter = window.CSS && CSS.supports && (CSS.supports('backdrop-filter','url(#x)') || CSS.supports('-webkit-backdrop-filter','url(#x)'));
+  const USE_SVG = Boolean(isBlink && supportsUrlFilter);
+  if(USE_SVG) document.documentElement.classList.add('is-svg-lg');
+  document.getElementById('engine-note').textContent = USE_SVG
+    ? 'Live Engine: Chromium Rounded-Rect SDF + Chromatic RGB Dispersion'
+    : 'Preview Engine: iOS WebKit Frosted Fallback (open in Chrome to inspect full SDF RGB refraction)';
+
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function load(){
+    const base = clone(DEFAULTS);
+    try {
+      const raw = localStorage.getItem(HUMBA_LG_KEY);
+      if(!raw) return base;
+      const p = JSON.parse(raw);
+      if(p.global) base.global = { ...base.global, ...p.global };
+      if(p.presets){
+        for(const t of TYPES){
+          if(p.presets[t]) base.presets[t] = { ...base.presets[t], ...p.presets[t] };
+        }
+      }
+    } catch {}
+    return base;
+  }
+
+  let cfg = load();
+  let activeTab = 'global';
+  const filterCache = new Map();
+
+  function resolve(type){
+    const p = cfg.presets[type];
+    if(p && p.override) return { ...p };
+    return {
+      ...cfg.global,
+      override: false,
+      radius: (type === 'button') ? DEFAULT_RADIUS.button : cfg.global.radius
+    };
+  }
+
+  function applyVars(){
+    const r = document.documentElement.style;
+    for(const t of TYPES){
+      const c = resolve(t);
+      const iosBlur = Math.max(4, Math.min(28, c.blur > 0 ? Math.max(6, c.blur * 0.85) : 8));
+      r.setProperty(`--hlg-${t}-tint`, (c.tint / 100).toFixed(3));
+      r.setProperty(`--hlg-${t}-rim`, (c.rim / 100).toFixed(3));
+      r.setProperty(`--hlg-${t}-spec`, (c.spec / 100).toFixed(3));
+      r.setProperty(`--hlg-${t}-shd`, (c.shadow / 100).toFixed(3));
+      r.setProperty(`--hlg-${t}-ios-blur`, `${iosBlur.toFixed(1)}px`);
+      r.setProperty(`--hlg-${t}-rad`, `${Math.round(c.radius)}px`);
+    }
+  }
+
+  function ensureFilter(type, W, H, rad, c){
+    const w = Math.max(24, Math.min(680, Math.round(W / 4) * 4));
+    const h = Math.max(24, Math.min(680, Math.round(H / 4) * 4));
+    const r = Math.max(0, Math.min(Math.floor(Math.min(w, h) / 2) - 1, Math.round(rad)));
+    const key = `${type}-${w}x${h}-r${r}-${c.k.toFixed(2)}_${c.rgb.toFixed(1)}_${Math.round(c.bevel)}_${c.blur.toFixed(1)}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const id = `hlg-a-${key}`;
+    if(filterCache.has(id)) return id;
+    if(filterCache.size > 48){
+      const d = document.getElementById('hlg-defs');
+      if(d) d.innerHTML = '';
+      filterCache.clear();
+    }
+    const ns = 'http://www.w3.org/2000/svg';
+    let svg = document.getElementById('hlg-svg');
+    if(!svg){
+      svg = document.createElementNS(ns, 'svg');
+      svg.id = 'hlg-svg';
+      svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+      svg.style.cssText = 'position:fixed;left:-9999px;top:-9999px;pointer-events:none';
+      svg.innerHTML = '<defs id="hlg-defs"></defs>';
+      document.body.appendChild(svg);
+    }
+    const defs = document.getElementById('hlg-defs');
+    const f = document.createElementNS(ns, 'filter');
+    f.id = id;
+    f.setAttribute('filterUnits', 'userSpaceOnUse');
+    f.setAttribute('x', '0'); f.setAttribute('y', '0');
+    f.setAttribute('width', String(w)); f.setAttribute('height', String(h));
+    f.setAttribute('color-interpolation-filters', 'sRGB');
+
+    const bevelRatio = Math.max(0.04, Math.min(0.95, c.bevel / 100));
+    const L = bevelRatio * (Math.min(w, h) / 2);
+    const baseScalePx = Math.max(0.01, 2 * c.k * Math.min(L, 44));
+    const prismRatio = (c.rgb > 0 && c.k > 0.5) ? (c.rgb / (baseScalePx * 0.5)) : 0;
+    const maxNorm = 1 + prismRatio;
+    const uFold = Math.min(1, 1 / (2 * Math.max(0.01, c.k)));
+    const hw = w / 2, hh = h / 2, hx = hw - r, hy = hh - r;
+    const mk = () => {
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const cx = cv.getContext('2d'); return { cv, cx, img: cx.createImageData(w, h) };
+    };
+    const mR = mk(), mG = mk(), mB = mk();
+    const dR = mR.img.data, dG = mG.img.data, dB = mB.img.data;
+    for(let y = 0; y < h; y++){
+      const py = y + 0.5 - hh, qy = Math.abs(py) - hy, oy = qy > 0 ? qy : 0, sgnY = py >= 0 ? 1 : -1;
+      for(let x = 0; x < w; x++){
+        const px = x + 0.5 - hw, qx = Math.abs(px) - hx, ox = qx > 0 ? qx : 0;
+        const outD = Math.hypot(ox, oy), inD = Math.min(Math.max(qx, qy), 0);
+        const dEdge = Math.max(0, -(outD + inD - r));
+        let sR = 0, sG = 0, sB = 0, nx = 0, ny = 0;
+        if(dEdge < L){
+          const u = Math.max(0, Math.min(1, 1 - (dEdge / L)));
+          const base = u * u;
+          let prism = 0;
+          if(outD > 0.0001){ nx = (px >= 0 ? 1 : -1) * (ox / outD); ny = sgnY * (oy / outD); }
+          else if(qx > qy){ nx = px >= 0 ? 1 : -1; }
+          else { ny = sgnY; }
+          if(prismRatio > 0 && u > uFold && uFold < 0.999){
+            const v = (u - uFold) / (1 - uFold); prism = v * v;
+          }
+          sR = (base + prismRatio * prism) / maxNorm;
+          sG = base / maxNorm;
+          sB = Math.max(0, base - prismRatio * prism) / maxNorm;
+        }
+        const i = (y * w + x) * 4;
+        dR[i] = Math.max(0, Math.min(255, Math.round(128 - nx * sR * 127)));
+        dR[i+1] = Math.max(0, Math.min(255, Math.round(128 - ny * sR * 127)));
+        dR[i+2] = 128; dR[i+3] = 255;
+        dG[i] = Math.max(0, Math.min(255, Math.round(128 - nx * sG * 127)));
+        dG[i+1] = Math.max(0, Math.min(255, Math.round(128 - ny * sG * 127)));
+        dG[i+2] = 128; dG[i+3] = 255;
+        dB[i] = Math.max(0, Math.min(255, Math.round(128 - nx * sB * 127)));
+        dB[i+1] = Math.max(0, Math.min(255, Math.round(128 - ny * sB * 127)));
+        dB[i+2] = 128; dB[i+3] = 255;
+      }
+    }
+    mR.cx.putImageData(mR.img, 0, 0);
+    mG.cx.putImageData(mG.img, 0, 0);
+    mB.cx.putImageData(mB.img, 0, 0);
+    const effScale = (baseScalePx * maxNorm).toFixed(1);
+    const std = (c.blur * 0.42).toFixed(2);
+    f.innerHTML = `
+      <feImage href="${mR.cv.toDataURL('image/png')}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="dispMapR"/>
+      <feImage href="${mG.cv.toDataURL('image/png')}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="dispMapG"/>
+      <feImage href="${mB.cv.toDataURL('image/png')}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="dispMapB"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="${std}" edgeMode="duplicate" result="blurred"/>
+      <feDisplacementMap in="blurred" in2="dispMapR" scale="${effScale}" xChannelSelector="R" yChannelSelector="G" result="rDisp"/>
+      <feColorMatrix in="rDisp" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="redOnly"/>
+      <feDisplacementMap in="blurred" in2="dispMapG" scale="${effScale}" xChannelSelector="R" yChannelSelector="G" result="gDisp"/>
+      <feColorMatrix in="gDisp" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="greenOnly"/>
+      <feDisplacementMap in="blurred" in2="dispMapB" scale="${effScale}" xChannelSelector="R" yChannelSelector="G" result="bDisp"/>
+      <feColorMatrix in="bDisp" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blueOnly"/>
+      <feBlend in="redOnly" in2="greenOnly" mode="screen" result="rg"/>
+      <feBlend in="rg" in2="blueOnly" mode="screen" result="rgb"/>
+    `;
+    defs.appendChild(f);
+    filterCache.set(id, true);
+    return id;
+  }
+
+  let _raf = null;
+  function refreshGlass(){
+    applyVars();
+    if(!USE_SVG) return;
+    if(_raf) cancelAnimationFrame(_raf);
+    _raf = requestAnimationFrame(() => {
+      document.querySelectorAll('[data-lg]').forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if(rect.width < 12 || rect.height < 12) return;
+        const type = el.getAttribute('data-lg');
+        const c = resolve(type);
+        const keepRad = el.getAttribute('data-lg-radius') === 'keep';
+        const rad = keepRad ? (parseFloat(getComputedStyle(el).borderTopLeftRadius) || c.radius) : c.radius;
+        const id = ensureFilter(type, rect.width, rect.height, rad, c);
+        el.style.setProperty('--hlg-filter', `url(#${id})`);
+      });
+    });
+  }
+
+  function activeData(){
+    return activeTab === 'global' ? cfg.global : resolve(activeTab);
+  }
+  function renderUI(){
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      const t = btn.getAttribute('data-tab');
+      btn.classList.toggle('is-active', t === activeTab);
+      if(t !== 'global') btn.classList.toggle('has-override', Boolean(cfg.presets[t].override));
+    });
+    document.querySelectorAll('.sample-slot').forEach(s => {
+      s.classList.toggle('is-selected', s.getAttribute('data-pick') === activeTab);
+    });
+    TYPES.forEach(t => {
+      const b = document.getElementById(`badge-${t}`);
+      if(b){
+        const isC = Boolean(cfg.presets[t].override);
+        b.textContent = isC ? 'Custom' : 'Global';
+        b.classList.toggle('is-custom', isC);
+      }
+    });
+    const ovBar = document.getElementById('override-bar');
+    if(activeTab === 'global'){
+      ovBar.classList.add('is-hidden');
+    } else {
+      ovBar.classList.remove('is-hidden');
+      const label = activeTab.charAt(0).toUpperCase() + activeTab.slice(1);
+      document.getElementById('override-title').textContent = label;
+      const isCustom = Boolean(cfg.presets[activeTab].override);
+      ovBar.querySelectorAll('.mode-btn').forEach(mb => {
+        mb.classList.toggle('is-on', (mb.getAttribute('data-mode') === 'custom') === isCustom);
+      });
+    }
+    const data = activeData();
+    const wrap = document.getElementById('sliders');
+    wrap.innerHTML = SLIDERS.map(s => {
+      const rawVal = Number(data[s.key] ?? 0);
+      const disp = (s.key === 'radius' && rawVal >= 900) ? 'Pill' : `${rawVal}${s.unit}`;
+      const rangeVal = Math.min(s.max, Math.max(s.min, rawVal));
+      return `
+        <div class="srow">
+          <div class="srow-top">
+            <span class="srow-lbl">${s.label}</span>
+            <span class="srow-val" id="val-${s.key}">${disp}</span>
+          </div>
+          <input type="range" data-k="${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" value="${rangeVal}">
+        </div>`;
+    }).join('');
+    wrap.querySelectorAll('input[type="range"]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const k = inp.getAttribute('data-k');
+        const v = Number(inp.value);
+        if(activeTab === 'global'){
+          cfg.global[k] = v;
+        } else {
+          if(!cfg.presets[activeTab].override){
+            cfg.presets[activeTab] = { ...cfg.global, override: true };
+          }
+          cfg.presets[activeTab][k] = v;
+          updateBadgesOnly();
+        }
+        const meta = SLIDERS.find(x => x.key === k);
+        const ve = document.getElementById(`val-${k}`);
+        if(ve && meta) ve.textContent = `${v}${meta.unit}`;
+        refreshGlass();
+      });
+    });
+  }
+  function updateBadgesOnly(){
+    if(activeTab !== 'global'){
+      const b = document.getElementById(`badge-${activeTab}`);
+      if(b){ b.textContent = 'Custom'; b.classList.add('is-custom'); }
+      const tb = document.querySelector(`.tab-btn[data-tab="${activeTab}"]`);
+      if(tb) tb.classList.add('has-override');
+      document.querySelectorAll('#override-bar .mode-btn').forEach(mb => {
+        mb.classList.toggle('is-on', mb.getAttribute('data-mode') === 'custom');
+      });
+    }
+  }
+
+  function showToast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('is-shown');
+    setTimeout(() => el.classList.remove('is-shown'), 1900);
+  }
+
+  document.getElementById('tabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if(!btn) return;
+    activeTab = btn.getAttribute('data-tab');
+    renderUI();
+  });
+  document.querySelectorAll('.sample-slot').forEach(slot => {
+    slot.addEventListener('click', () => {
+      activeTab = slot.getAttribute('data-pick');
+      renderUI();
+    });
+  });
+  document.getElementById('override-bar').addEventListener('click', e => {
+    const mb = e.target.closest('.mode-btn');
+    if(!mb || activeTab === 'global') return;
+    const isCustom = mb.getAttribute('data-mode') === 'custom';
+    if(isCustom){
+      cfg.presets[activeTab] = { ...cfg.global, override: true };
+    } else {
+      cfg.presets[activeTab].override = false;
+    }
+    renderUI();
+    refreshGlass();
+  });
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = btn.getAttribute('data-preset');
+      if(p === 'master' || p === 'reset'){
+        cfg = clone(DEFAULTS);
+        if(p === 'reset') try { localStorage.removeItem(HUMBA_LG_KEY); } catch {}
+        showToast(p === 'reset' ? 'Reset to +humba Master defaults' : 'Loaded +humba Master');
+      } else if(p === 'subtle'){
+        cfg.global = { k: 1.40, rgb: 4.5, bevel: 16, blur: 1.2, tint: 6, rim: 9, spec: 4, shadow: 28, radius: 16 };
+        showToast('Applied Editorial Subtle');
+      } else if(p === 'frost'){
+        cfg.presets.popup = { override: true, k: 0.75, rgb: 2.5, bevel: 12, blur: 24, tint: 9, rim: 8, spec: 5, shadow: 40, radius: 24 };
+        activeTab = 'popup';
+        showToast('Applied Frosted Pop-Up');
+      }
+      renderUI();
+      refreshGlass();
+    });
+  });
+  document.getElementById('btn-grid').addEventListener('click', e => {
+    const st = document.getElementById('stage');
+    const on = st.classList.toggle('is-grid');
+    e.currentTarget.classList.toggle('is-on', on);
+  });
+  document.getElementById('btn-theme').addEventListener('click', e => {
+    const st = document.getElementById('stage');
+    const on = st.classList.toggle('is-bright');
+    e.currentTarget.classList.toggle('is-on', on);
+  });
+  document.getElementById('btn-apply').addEventListener('click', () => {
+    try { localStorage.setItem(HUMBA_LG_KEY, JSON.stringify(cfg)); } catch {}
+    showToast('Saved live to +humba!');
+  });
+  document.getElementById('btn-copy').addEventListener('click', async () => {
+    const snippet = `const HUMBA_LG_DEFAULTS = ${JSON.stringify(cfg, null, 2)};`;
+    try {
+      await navigator.clipboard.writeText(snippet);
+      showToast('Copied config for Antigravity');
+    } catch {
+      prompt('Copy this config:', snippet);
+    }
+  });
+
+  // Animated Storyteller Warm Obsidian +humbaprint canvas backdrop
+  const cv = document.getElementById('bg-canvas');
+  const cx = cv.getContext('2d');
+  let t0 = performance.now();
+  function drawBg(now){
+    const rect = cv.parentElement.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.max(1, Math.round(rect.width)), H = Math.max(1, Math.round(rect.height));
+    if(cv.width !== W * dpr || cv.height !== H * dpr){
+      cv.width = W * dpr; cv.height = H * dpr;
+    }
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx.clearRect(0, 0, W, H);
+    const t = (now - t0) * 0.00045;
+    const isBright = document.getElementById('stage').classList.contains('is-bright');
+
+    const gx = W * (0.52 + Math.sin(t) * 0.08);
+    const gy = H * (0.42 + Math.cos(t * 0.8) * 0.06);
+    const rad = Math.max(W, H) * 0.62;
+    const g = cx.createRadialGradient(gx, gy, 0, gx, gy, rad);
+    if(isBright){
+      g.addColorStop(0, 'rgba(245,158,11,0.28)');
+      g.addColorStop(0.55, 'rgba(180,83,9,0.10)');
+      g.addColorStop(1, 'rgba(243,237,228,0)');
+    } else {
+      g.addColorStop(0, 'rgba(245,158,11,0.26)');
+      g.addColorStop(0.45, 'rgba(180,83,9,0.09)');
+      g.addColorStop(1, 'rgba(15,11,12,0)');
+    }
+    cx.fillStyle = g;
+    cx.fillRect(0, 0, W, H);
+
+    // Organic +humbaprint contour ridges
+    cx.save();
+    cx.strokeStyle = isBright ? 'rgba(146,64,14,0.12)' : 'rgba(253,230,138,0.085)';
+    cx.lineWidth = 1.1;
+    const ox = W * 0.5, oy = H * 0.48;
+    for(let i = 0; i < 11; i++){
+      const rx = 68 + i * 38;
+      const ry = 54 + i * 31;
+      cx.beginPath();
+      for(let a = 0; a <= Math.PI * 2 + 0.1; a += 0.14){
+        const wob = Math.sin(a * 3 + t * 1.4 + i * 0.45) * (4 + i * 0.6);
+        const px = ox + Math.cos(a) * (rx + wob);
+        const py = oy + Math.sin(a) * (ry + wob * 0.8);
+        if(a === 0) cx.moveTo(px, py); else cx.lineTo(px, py);
+      }
+      cx.stroke();
+    }
+    cx.restore();
+    requestAnimationFrame(drawBg);
+  }
+  requestAnimationFrame(drawBg);
+
+  window.addEventListener('resize', () => setTimeout(refreshGlass, 100));
+  renderUI();
+  refreshGlass();
+})();
+</script>
+</body>
+</html>
