@@ -2423,6 +2423,16 @@ html.is-light-theme .plus-popup-card.is-glass-orb{background:linear-gradient(155
 .cd-t4-box-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
 .cd-t4-box-lbl{font-size:10px;font-weight:850;letter-spacing:0.09em;text-transform:uppercase;color:rgba(255,255,255,0.45)}
 .cd-t4-box.is-closing .cd-t4-box-lbl{color:var(--accent-hi)}
+.cd-t4-box.is-expand-box .cd-t4-box-lbl{color:var(--accent-hi);opacity:0.88}
+.cd-t4-box-acts{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.cd-t4-ai-btn{
+  border:1px solid var(--accent-border)!important;background:var(--accent-soft)!important;box-shadow:none!important;
+  color:var(--accent-hi)!important;font-family:inherit;font-size:10.5px!important;font-weight:800!important;
+  padding:3px 9px!important;min-height:22px!important;border-radius:999px!important;cursor:pointer;
+  transition:transform .15s ease, opacity .15s ease;
+}
+.cd-t4-ai-btn:active{transform:scale(0.94)}
+.cd-t4-ai-btn:disabled{opacity:0.5;cursor:default}
 .cd-t4-del{
   border:none!important;background:transparent!important;box-shadow:none!important;
   color:rgba(255,255,255,0.42)!important;width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;
@@ -6988,15 +6998,21 @@ function cdBuildT4(withCascade=false, enterIdx=null){
   let html = !lines.length ? addSlotHtml(0) : '';
   lines.forEach((ln, idx) => {
     const enterCls = enterIdx === idx ? ' is-box-enter-right' : '';
+    const isExpBox = ln.kind === 'expand';
+    const showAiBtn = Boolean(ln.isNewBeat || !String(ln.text || '').replace(/^•\s*/, '').trim());
     const displayVal = hideVis ? stripVisualCues(ln.text) : ln.text;
+    const ph = ln.isNewBeat ? 'Type your beat, or tap ✨ AI to generate…' : 'Write your beat…';
     html += `<div class="cd-t4-box-slot" data-bslot="${idx}">
       <div class="cd-t4-regen-hint" aria-hidden="true">↻ Regenerate</div>
-      <div class="cd-t4-box${enterCls}" data-bbox="${idx}">
+      <div class="cd-t4-box${isExpBox ? ' is-expand-box' : ''}${enterCls}" data-bbox="${idx}">
         <div class="cd-t4-box-hdr">
-          <span class="cd-t4-box-lbl">Body · Beat ${idx + 1}</span>
-          <button type="button" class="cd-t4-del" data-bdel="${idx}" title="Delete beat" aria-label="Delete beat">${trashSvg}</button>
+          <span class="cd-t4-box-lbl">${isExpBox ? 'Body · Expand' : `Body · Beat ${idx + 1}`}</span>
+          <div class="cd-t4-box-acts">
+            ${showAiBtn ? `<button type="button" class="cd-t4-ai-btn" data-bai="${idx}" title="Generate or polish beat with AI">✨ AI</button>` : ''}
+            <button type="button" class="cd-t4-del" data-bdel="${idx}" title="Delete beat" aria-label="Delete beat">${trashSvg}</button>
+          </div>
         </div>
-        <textarea class="cd-t4-box-ta" rows="2" spellcheck="false" data-bta="${idx}" placeholder="Write your beat…">${esc(displayVal)}</textarea>
+        <textarea class="cd-t4-box-ta" rows="2" spellcheck="false" data-bta="${idx}" placeholder="${ph}">${esc(displayVal)}</textarea>
       </div>
     </div>${addSlotHtml(idx + 1)}`;
   });
@@ -7021,10 +7037,14 @@ function cdBuildT4(withCascade=false, enterIdx=null){
   }
   t4Body.querySelectorAll('textarea').forEach(ta => cdAutoGrowTa(ta));
   t4Body.querySelectorAll('[data-bta]').forEach(ta => {
+    const i0 = Number(ta.dataset.bta);
+    const visLines = String(cdItem.scriptLines?.[i0]?.text || '').split('\n').filter(l => /^\s*\[[^\]]+\]\s*$/.test(l));
     ta.addEventListener('input', () => {
       const i = Number(ta.dataset.bta);
       if(cdItem.scriptLines?.[i]){
-        cdItem.scriptLines[i].text = ta.value;
+        cdItem.scriptLines[i].text = (hideVis && visLines.length)
+          ? `${visLines.join('\n')}\n${ta.value}`
+          : ta.value;
         syncBody();
       }
       cdAutoGrowTa(ta);
@@ -7080,12 +7100,28 @@ function cdBuildT4(withCascade=false, enterIdx=null){
       }
     });
   });
+  t4Body.querySelectorAll('[data-bai]').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      e.stopPropagation();
+      const idx = Number(btn.dataset.bai);
+      btn.disabled = true;
+      toast('Writing beat…');
+      try{
+        const res = await generateNewBeatAtIndexAI(cdItem, idx);
+        cdBuildT4(false, idx);
+        toast(res.hadSeed ? 'Beat polished' : 'Beat generated');
+      }catch(err){
+        btn.disabled = false;
+        toast(`Beat AI error: ${err.message}`);
+      }
+    });
+  });
   t4Body.querySelectorAll('[data-t4-beat]').forEach(btn => {
     btn.addEventListener('click', e => {
       e.stopPropagation();
       const ins = Number(btn.dataset.t4Beat);
       cdCloseAllT4AddMenus();
-      cdItem.scriptLines.splice(ins, 0, { text: isBullets ? '• ' : '', locked:false });
+      cdItem.scriptLines.splice(ins, 0, { text: isBullets ? '• ' : '', locked:false, isNewBeat:true });
       syncBody();
       cdBuildT4(false);
       t4Body.querySelector(`[data-bta="${ins}"]`)?.focus();
@@ -7094,8 +7130,12 @@ function cdBuildT4(withCascade=false, enterIdx=null){
   const cBox = t4Body.querySelector('[data-cbox]');
   const cSlot = t4Body.querySelector('[data-cslot]');
   const cTa = t4Body.querySelector('[data-cta]');
+  const ctaVisLines = String(cdItem.cta || '').split('\n').filter(l => /^\s*\[[^\]]+\]\s*$/.test(l));
   cTa?.addEventListener('input', () => {
-    cdItem.cta = cTa.value; saveSpace(space); cdAutoGrowTa(cTa);
+    cdItem.cta = (hideVis && ctaVisLines.length)
+      ? `${ctaVisLines.join('\n')}\n${cTa.value}`
+      : cTa.value;
+    saveSpace(space); cdAutoGrowTa(cTa);
   });
   cdAttachBoxSwipeLeft(
     cBox, cSlot,
@@ -7782,6 +7822,16 @@ function recordScriptKeptLearning(item){
   }
   saveSpace(space);
 }
+function recordExpandActionLearning(){
+  const lr = ensureLearning();
+  lr.expandClicks = (Number(lr.expandClicks) || 0) + 1;
+  bumpSubStatDelta('narrativeFlow', 1);
+  if(lr.expandClicks >= 3){
+    const lesson = 'Frequently uses Expand — appreciates vivid everyday analogies or relatable human reactions where natural (without force-padding rapid chronological stories)';
+    lr.editLessons = [lesson, ...lr.editLessons.filter(x => x !== lesson)].slice(0, 6);
+  }
+  saveSpace(space);
+}
 let editDiffTimers = {};
 function recordSilentEditDiff(item, field){
   if(!item || !item.aiSnapshot || !['hook','body','cta','caption'].includes(field)) return;
@@ -8037,6 +8087,10 @@ TIER 3 — CONTENT SETTINGS, DEPTH & POINT BUDGET (${isCustom ? 'CUSTOM OVERRIDE
 - Delivery Style: ${effectiveStyle}
 - ${styleFormatRule}
 - PRODUCTION / VISUAL CUE SEPARATION (CRITICAL — NO META-LEAKAGE): Separate STORY SUBSTANCE from PRODUCTION/VISUAL DIRECTIONS in the user's prompt (e.g., "nak buat animasi", "animasi stickman", "3D", "AI video", "cinematic", "gaya podcast"). NEVER mention the animation/visual medium or directive phrasing inside spoken "hook", spoken dialogue lines of "body", "cta", or "caption" (unless the topic itself is a tutorial about making animations/AI videos). Instead, channel ALL visual/art-style/medium cues strictly into the \`[Visual: ...]\` line of each beat!
+- NATURAL BEAT vs. EXPAND FIDELITY (CRITICAL): Mirror the creator's true narrative rhythm from their Story Dump, mic recording, or bullet outline:
+  • If the user already included a natural side-explanation or detail after a specific beat (e.g., mentioning a favorite clean mosque in Ipoh after stopping for Subuh), keep that elaboration naturally as its own crisp follow-up beat paragraph (\\n\\n) right under that beat — do NOT force explanations on other beats the user kept brief!
+  • If the user gave a fast chronological sequence (Beat → Beat → Beat via mic or bullet list), keep it clean and faithful beat-by-beat — NEVER invent or force-pad fake personal explanations on every stop.
+  • For Long Story Dumps, preserve 100% of the story arc from beginning to ending — never drop the second half.
 ${effectiveCta ? `- Preferred CTA style: ${effectiveCta}` : ''}
 
 PLATFORM-NATIVE PLAYBOOK (${item.platform}):
@@ -8234,9 +8288,10 @@ async function regenerateSingleBeatAI(item, beatIdx){
   const prevCtx = idx > 0 ? item.scriptLines[idx - 1].text : (item.hook || '');
   const nextCtx = idx < item.scriptLines.length - 1 ? item.scriptLines[idx + 1].text : (item.cta || '');
   const hp = space.humbaprint || {};
+  const useVisualPair = !isBullets && (item.scriptLines || []).some(l => hasVisualCues(l.text));
   const langRule = hp.outputLanguage?.trim()
-    ? `Write STRICTLY in "${hp.outputLanguage.trim()}".`
-    : `Match the exact natural language/register of the existing script lines.`;
+    ? `Write STRICTLY in "${hp.outputLanguage.trim()}" using neutral everyday conversational phrasing (no unrequested regional dialects, zero stray foreign/CJK characters).`
+    : `Match the exact natural language/register of the existing script lines (neutral everyday conversational register, zero stray foreign/CJK characters).`;
   const depthKey = (item.contentDepth === 'holistic' ? 'perspective' : item.contentDepth) || 'breakdown';
   const prompt = `You are +humba's Script Editor. Rewrite ONLY the single Body beat below so it sounds fresher, sharper, and naturally flows between the previous and next beats.
 ${langRule}
@@ -8245,8 +8300,8 @@ ${langRule}
 - Current Beat (DO NOT REPEAT VERBATIM): "${cur}"
 - Next Beat / Closing: "${nextCtx}"
 - Content Depth: ${depthKey}
-- Format: ${isBullets ? 'Short ~5–8 word bullet cue starting with "• "' : '1–2 natural spoken short-form sentences'}
-- Keep visual/medium directions strictly out of spoken dialogue.
+- Format: ${isBullets ? 'Short ~5–8 word bullet cue starting with "• "' : (useVisualPair ? 'Paired 2 lines: Line 1 "[Visual: concise concrete visual cue]", Line 2 exact natural spoken line (1–2 sentences).' : '1–2 natural spoken short-form sentences')}
+- Keep visual/medium directions strictly out of spoken dialogue (never mention "animasi", "stickman", "AI video", etc. unless it is a tutorial about making them).
 
 Return ONLY the single rewritten beat as plain text (no numbering, no JSON, no quotes).`;
   const {text} = await geminiGenerate([{text:prompt}], {useSearch:false, maxTokens:240});
@@ -8292,30 +8347,83 @@ async function expandBeatAtIndexAI(item, insertIdx){
   const ins = Math.max(0, Math.min(item.scriptLines.length, Number(insertIdx) || 0));
   const before = ins > 0 ? item.scriptLines[ins - 1].text : (item.hook || '');
   const after = ins < item.scriptLines.length ? item.scriptLines[ins].text : (item.cta || '');
+  const useVisualPair = !isBullets && (item.scriptLines || []).some(l => hasVisualCues(l.text));
   const hp = space.humbaprint || {};
   const langRule = hp.outputLanguage?.trim()
-    ? `Write STRICTLY in "${hp.outputLanguage.trim()}".`
-    : `Match the exact natural language/register of the existing script.`;
+    ? `Write STRICTLY in "${hp.outputLanguage.trim()}" using neutral everyday conversational phrasing (no unrequested regional dialects, zero stray foreign/CJK characters).`
+    : `Match the exact natural language/register of the existing script (neutral everyday conversational register, zero stray foreign/CJK characters).`;
   const depthKey = (item.contentDepth === 'holistic' ? 'perspective' : item.contentDepth) || 'breakdown';
-  const prompt = `You are +humba's Script Editor. Write ONE new supporting elaboration beat that expands naturally on the beat right before it (give a vivid everyday example, mini-proof, or sharper "why this matters").
+  const prompt = `You are +humba's Human-Touch Script Editor. Write ONE new supporting elaboration beat that expands naturally on the beat right before it.
 ${langRule}
 - Opening Hook: "${item.hook || ''}"
 - Beat to Expand On: "${before}"
 - Following Beat / Closing: "${after}"
 - Content Depth: ${depthKey}
-- Format: ${isBullets ? 'Short ~5–8 word bullet cue starting with "• "' : '1–2 natural spoken short-form sentences'}
+- DUAL-MODE HUMAN-TOUCH EXPANSION (PICK WHAT FITS THE BEAT):
+  • Informational / Educational / Product beat (e.g. "Kita kena simpan RM100 sebulan"): expand with a vivid everyday analogy, quick relatable math/comparison, or candid practical reason (e.g. "Cuba bayangkan, RM100 tu baru harga beberapa cawan kopi sebulan — tapi hujung tahun dah jadi RM1,200.").
+  • Personal Story / Travel / Diary beat (e.g. "Dari pukul 4 pagi gerak dari Selangor ke utara"): expand with a natural conversational human reaction, sensory vibe, or relatable side-comment riffing directly off the detail in the beat above (e.g. "Pukul 4 pagi ni pagi betul weh, semalam kita orang tak tidur."). NEVER write stiff textbook/karangan prose (e.g. avoid "Bertolak awal dapat mengelakkan kesesakan lalu lintas").
+- Format: ${isBullets ? 'Short ~5–8 word bullet cue starting with "• "' : (useVisualPair ? 'Paired 2 lines: Line 1 "[Visual: concise concrete visual cue]", Line 2 natural spoken elaboration (1–2 sentences).' : '1–2 natural spoken short-form sentences')}
+- Keep visual/medium directions strictly out of spoken dialogue (no meta-leakage about animation/stickman/AI unless it is a tutorial about making them).
 - No fluff, no repeating the exact same sentence above.
 
 Return ONLY the single new beat as plain text (no numbering, no JSON, no quotes).`;
-  const {text} = await geminiGenerate([{text:prompt}], {useSearch:false, maxTokens:240});
+  const {text} = await geminiGenerate([{text:prompt}], {useSearch:false, maxTokens:260});
   let nextTxt = String(text || '').trim().replace(/^["'“”]+|["'“”]+$/g, '').trim();
   if(!nextTxt) throw new Error('No expanded beat returned.');
   if(isBullets && !nextTxt.startsWith('• ')) nextTxt = `• ${nextTxt.replace(/^\s*[-*•]+\s*/, '')}`;
-  item.scriptLines.splice(ins, 0, { text: nextTxt, locked: false });
+  item.scriptLines.splice(ins, 0, { text: nextTxt, locked: false, kind: 'expand' });
   item.body = item.scriptLines.map(l => l.text).join(isBullets ? '\n' : '\n\n');
   item.bodyEdited = true;
   saveSpace(space);
+  recordExpandActionLearning();
   return nextTxt;
+}
+
+async function generateNewBeatAtIndexAI(item, insertIdx){
+  if(!item) throw new Error('No active idea.');
+  const isBullets = item.onCameraFormat === 'bullets';
+  if(!Array.isArray(item.scriptLines)) item.scriptLines = [];
+  const ins = Math.max(0, Math.min(item.scriptLines.length - 1, Number(insertIdx) || 0));
+  const seed = String(item.scriptLines[ins]?.text || '').replace(/^•\s*/, '').trim();
+  const before = ins > 0 ? item.scriptLines[ins - 1].text : (item.hook || '');
+  const after = ins < item.scriptLines.length - 1 ? item.scriptLines[ins + 1].text : (item.cta || '');
+  const allBeats = item.scriptLines
+    .map((l, i) => i === ins ? '' : String(l.text || '').trim())
+    .filter(Boolean)
+    .map((t, i) => `${i + 1}. ${t}`)
+    .join('\n');
+  const useVisualPair = !isBullets && item.scriptLines.some((l, i) => i !== ins && hasVisualCues(l.text));
+  const hp = space.humbaprint || {};
+  const langRule = hp.outputLanguage?.trim()
+    ? `Write STRICTLY in "${hp.outputLanguage.trim()}" using neutral everyday conversational phrasing (no unrequested regional dialects, zero stray foreign/CJK characters).`
+    : `Match the exact natural language/register of the existing script (neutral everyday conversational register, zero stray foreign/CJK characters).`;
+  const depthKey = (item.contentDepth === 'holistic' ? 'perspective' : item.contentDepth) || 'breakdown';
+  const taskRule = seed
+    ? `USER KEYWORD / ROUGH NOTE TO TURN INTO 1 NATURAL BEAT: "${seed}". Keep the user's exact intent and craft it into 1 smooth spoken beat matching the surrounding script.`
+    : `INVENT ONE FRESH, DISTINCT TALKING POINT / BEAT that adds real value and does NOT repeat or paraphrase any existing beat below (e.g. if there are 5 facts about the sun, provide a genuinely new 6th fact).`;
+  const prompt = `You are +humba's Script Editor.
+${langRule}
+- Topic / Title: "${item.title || item.raw || (item.story||'').slice(0,80)}"
+- Opening Hook: "${item.hook || ''}"
+- Content Depth: ${depthKey}
+- TASK: ${taskRule}
+- Previous Beat: "${before}"
+- Next Beat / Closing: "${after}"
+- ALL EXISTING BEATS (DO NOT REPEAT):
+${allBeats || 'None yet'}
+- Format: ${isBullets ? 'Short ~5–8 word bullet cue starting with "• "' : (useVisualPair ? 'Paired 2 lines: Line 1 "[Visual: concise concrete visual cue]", Line 2 exact natural spoken beat (1–2 sentences).' : '1–2 natural spoken short-form sentences')}
+- Keep visual/medium directions strictly out of spoken dialogue (no meta-leakage about animation/stickman/AI unless it is a tutorial about making them).
+
+Return ONLY the single new beat as plain text (no numbering, no JSON, no quotes).`;
+  const {text} = await geminiGenerate([{text:prompt}], {useSearch:false, maxTokens:260});
+  let nextTxt = String(text || '').trim().replace(/^["'“”]+|["'“”]+$/g, '').trim();
+  if(!nextTxt) throw new Error('No beat returned.');
+  if(isBullets && !nextTxt.startsWith('• ')) nextTxt = `• ${nextTxt.replace(/^\s*[-*•]+\s*/, '')}`;
+  item.scriptLines[ins] = { text: nextTxt, locked: false };
+  item.body = item.scriptLines.map(l => l.text).join(isBullets ? '\n' : '\n\n');
+  item.bodyEdited = true;
+  saveSpace(space);
+  return { text: nextTxt, hadSeed: Boolean(seed) };
 }
 
 async function generateShootPlanAI(item){
