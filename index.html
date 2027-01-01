@@ -2262,6 +2262,13 @@ html.is-light-theme .plus-popup-card.is-glass-orb{background:linear-gradient(155
 }
 .cd-vis-pill:active{transform:scale(0.95)}
 .cd-vis-pill.is-hidden{background:var(--cd-ink)!important;color:#fff!important;border-color:var(--cd-ink)!important}
+.cd-hook-sync-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 10px;margin-bottom:8px;border-radius:10px;
+  background:var(--cd-ink-06);border:1px solid var(--cd-ink-14);
+  font-size:11.5px;font-weight:650;color:var(--cd-ink-72);
+}
+.cd-hook-sync-btns{display:flex;align-items:center;gap:5px;flex-shrink:0}
 .cd-script-line-list{display:flex;flex-direction:column;gap:2px}
 .cd-script-line-row{
   display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;
@@ -5936,7 +5943,19 @@ function renderCueDeckCard4(pulsedIdxs){
     });
   }
 
+  const showSyncBar = cdIsHookStale(cdItem) && cdHasUserBodyEdits(cdItem);
+  const anyLockedLine = lines.some(l => l.locked);
+  const syncBarHtml = showSyncBar ? `
+    <div class="cd-hook-sync-bar" role="status">
+      <span>${anyLockedLine ? 'Hook changed — refresh unlocked lines?' : 'Hook changed — update body?'}</span>
+      <div class="cd-hook-sync-btns">
+        <button type="button" class="cd-vis-pill is-hidden" id="cd-sync-refresh-btn" ${cdRegenBusy?'disabled':''}>Refresh</button>
+        <button type="button" class="cd-vis-pill" id="cd-sync-keep-btn">Keep</button>
+      </div>
+    </div>` : '';
+
   body.innerHTML = `
+    ${syncBarHtml}
     <div class="cd-script-sec">
       <div class="cd-script-hdr">
         <span class="cd-field-lbl">Body</span>
@@ -5954,6 +5973,40 @@ function renderCueDeckCard4(pulsedIdxs){
       <textarea class="cd-script-line-ta" id="cd-cta-ta" rows="2" spellcheck="false" placeholder="Write your closing statement / CTA…"></textarea>
     </div>
   `;
+  body.querySelector('#cd-sync-keep-btn')?.addEventListener('click', () => {
+    cdItem.bodyHook = String(cdItem.selectedHook || cdItem.hook || '').trim();
+    saveSpace(space);
+    renderCueDeckCard4();
+  });
+  body.querySelector('#cd-sync-refresh-btn')?.addEventListener('click', async () => {
+    if(cdRegenBusy || cdScriptBusy) return;
+    if(anyLockedLine){
+      const anyUnlocked = (cdItem.scriptLines || []).some(l => !l.locked);
+      if(!anyUnlocked){
+        cdItem.bodyHook = String(cdItem.selectedHook || cdItem.hook || '').trim();
+        saveSpace(space);
+        toast('All lines are locked');
+        renderCueDeckCard4();
+        return;
+      }
+      cdRegenBusy = true;
+      renderCueDeckCard4();
+      try{
+        const changed = await regenerateUnlockedScriptLines(cdItem);
+        cdItem.bodyHook = String(cdItem.selectedHook || cdItem.hook || '').trim();
+        saveSpace(space);
+        toast(changed.length ? `Refreshed ${changed.length} unlocked line${changed.length>1?'s':''}` : 'No changes returned');
+        cdRegenBusy = false;
+        renderCueDeckCard4(changed);
+      }catch(err){
+        cdRegenBusy = false;
+        toast(`Regenerate error: ${err.message}`);
+        renderCueDeckCard4();
+      }
+    } else {
+      cdGenerateScript(true);
+    }
+  });
   body.querySelector('#cd-toggle-visual-btn')?.addEventListener('click', () => {
     cdItem.hideVisual = !cdItem.hideVisual;
     saveSpace(space);
@@ -5968,6 +6021,7 @@ function renderCueDeckCard4(pulsedIdxs){
       cdItem.cta = (hideVis && ctaVisLines.length)
         ? `${ctaVisLines.join('\n')}\n${ctaTa.value}`
         : ctaTa.value;
+      cdItem.bodyEdited = true;
       ctaTa.style.height = 'auto'; ctaTa.style.height = Math.max(36, ctaTa.scrollHeight) + 'px';
       saveSpace(space);
     });
@@ -5986,6 +6040,7 @@ function renderCueDeckCard4(pulsedIdxs){
       cdItem.scriptLines[i].text = (hideVis && visLines.length)
         ? `${visLines.join('\n')}\n${ta.value}`
         : ta.value;
+      cdItem.bodyEdited = true;
       ta.style.height = 'auto'; ta.style.height = Math.max(24, ta.scrollHeight) + 'px';
       syncBodyText();
     });
@@ -5993,6 +6048,7 @@ function renderCueDeckCard4(pulsedIdxs){
       if(e.key === 'Backspace' && (!ta.value.trim() || ta.value === '• ') && cdItem.scriptLines.length > 1){
         e.preventDefault();
         cdItem.scriptLines.splice(i, 1);
+        cdItem.bodyEdited = true;
         syncBodyText();
         cdFocusLineIdx = Math.max(0, i - 1);
         renderCueDeckCard4();
@@ -6013,6 +6069,7 @@ function renderCueDeckCard4(pulsedIdxs){
       const idx = Number(btn.dataset.cdAdd);
       if(!Array.isArray(cdItem.scriptLines)) cdItem.scriptLines = [];
       cdItem.scriptLines.splice(idx, 0, { text: isBullets ? '• ' : '', locked: true });
+      cdItem.bodyEdited = true;
       cdFocusLineIdx = idx;
       syncBodyText();
       renderCueDeckCard4();
@@ -6026,6 +6083,8 @@ function renderCueDeckCard4(pulsedIdxs){
     renderCueDeckCard4();
     try{
       const changed = await regenerateUnlockedScriptLines(cdItem);
+      cdItem.bodyHook = String(cdItem.selectedHook || cdItem.hook || '').trim();
+      saveSpace(space);
       toast(changed.length ? `Refreshed ${changed.length} unlocked line${changed.length>1?'s':''}` : 'No changes returned');
       cdRegenBusy = false;
       renderCueDeckCard4(changed);
@@ -6063,11 +6122,26 @@ async function cdGenerateHooks(force=false){
     renderCueDeckCard3();
   }
 }
+function cdIsHookStale(it){
+  if(!it || !it.body) return false;
+  const cur = String(it.selectedHook || it.hook || '').trim();
+  const prev = String(it.bodyHook || it.aiSnapshot?.hook || '').trim();
+  return Boolean(cur && prev && cur !== prev);
+}
+function cdHasUserBodyEdits(it){
+  if(!it) return false;
+  const hasLocked = Array.isArray(it.scriptLines) && it.scriptLines.some(l => l.locked);
+  const bodyDiff = Boolean(it.aiSnapshot?.body && String(it.body || '').trim() !== String(it.aiSnapshot.body || '').trim());
+  return Boolean(it.bodyEdited || hasLocked || bodyDiff);
+}
 async function cdGenerateScript(force=false){
   if(!cdItem || cdScriptBusy) return;
-  if(!force && cdItem.body && Array.isArray(cdItem.scriptLines) && cdItem.scriptLines.length) return;
-  if(!force && cdItem.body){
-    cdItem.scriptLines = splitScriptToLines(cdItem.body, cdItem.onCameraFormat === 'bullets');
+  const hookStale = cdIsHookStale(cdItem);
+  const userEdited = cdHasUserBodyEdits(cdItem);
+  if(!force && cdItem.body && (!hookStale || userEdited)){
+    if(!Array.isArray(cdItem.scriptLines) || !cdItem.scriptLines.length){
+      cdItem.scriptLines = splitScriptToLines(cdItem.body, cdItem.onCameraFormat === 'bullets');
+    }
     renderCueDeckCard4();
     return;
   }
@@ -7230,6 +7304,8 @@ Return ONLY valid JSON (no extra text outside JSON):
   item.cta = String(p.cta||'').trim();
   item.caption = String(p.caption||'').trim();
   item.aiSnapshot = { hook: item.hook, body: item.body, cta: item.cta, caption: item.caption };
+  item.bodyHook = String(item.selectedHook || item.hook || '').trim();
+  item.bodyEdited = false;
   item.aiSources = sources;
   item.tier = 4;
   ideaStageTab = 'script';
