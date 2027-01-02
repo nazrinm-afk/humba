@@ -1834,7 +1834,7 @@ html.is-light-theme .plus-popup-card.is-glass-orb{background:linear-gradient(155
 .ob-globe canvas{width:100%;height:100%;display:block}
 .ob-globe-hud{position:absolute;bottom:8px;left:10px;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:700;background:rgba(14,16,23,0.78);border:1px solid var(--line);color:#f1f5f9}
 
-#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);background:rgba(24,29,40,0.94);color:#fff;border:1px solid var(--accent-border);padding:11px 18px;border-radius:12px;max-width:min(420px,90vw);font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:100;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,0.5)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);display:inline-flex;align-items:center;gap:9px;background:rgba(24,29,40,0.94);color:#fff;border:1px solid var(--accent-border);padding:11px 18px;border-radius:12px;max-width:min(420px,90vw);font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:100;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,0.5)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* === Redesigned 4-Tier Create Flow (Locked CARD_ATOM: W=312 | H=488 | Rad=30 | Y=0 | Gap=18 | Scale=0.91 | Bri=70% | LblPad=48) === */
@@ -2585,10 +2585,95 @@ html.is-light-theme .plus-popup-card.is-glass-orb{background:linear-gradient(155
   background-size:200% 100%;
 }
 @keyframes cdShimmer{from{background-position:200% 0}to{background-position:-200% 0}}
-.cd-shimmer-lbl{font-size:12px;font-weight:750;color:var(--cd-ink);margin:2px 0 0}
+.cd-shimmer-lbl{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:750;color:var(--cd-ink);margin:2px 0 0}
 .cd-shimmer-lbl.is-dark{color:rgba(255,255,255,0.72)}
 .cd-error-box{font-size:12.5px;font-weight:650;color:#450a0a;background:rgba(255,255,255,0.24);border-radius:12px;padding:12px;line-height:1.45}
 .cd-error-box.is-dark{color:#fecaca;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.32)}
+
+/* === +humba Signature Morphing AI Buffering Icon (+ <-> Dual 4-Point Stars) === */
+.humba-buf{
+  --hb-size:18px;
+  --hb-from:#ffffff;
+  --hb-to:var(--accent, #f59e0b);
+  --hb-sat:var(--accent-hi, #fde68a);
+  --hb-glow:rgba(var(--accent-rgb, 245, 158, 11), 0.58);
+  --hb-sat-glow:rgba(var(--accent-rgb, 245, 158, 11), 0.52);
+  --hb-dur:2.2s;
+  display:inline-flex;align-items:center;justify-content:center;
+  width:var(--hb-size);height:var(--hb-size);flex:0 0 auto;
+  vertical-align:middle;line-height:0;
+}
+.humba-buf.is-on-accent{
+  --hb-from:var(--cd-ink, #1a1004);
+  --hb-to:#fff8dc;
+  --hb-sat:#ffffff;
+  --hb-glow:rgba(255,255,255,0.62);
+  --hb-sat-glow:rgba(26,16,4,0.28);
+}
+html.is-light-theme .humba-buf:not(.is-on-accent):not(.is-dark-surface){
+  --hb-from:#1a130e;
+  --hb-to:var(--accent, #f59e0b);
+  --hb-sat:var(--accent, #f59e0b);
+  --hb-glow:rgba(var(--accent-rgb, 245, 158, 11), 0.42);
+  --hb-sat-glow:rgba(var(--accent-rgb, 245, 158, 11), 0.36);
+}
+.humba-buf svg{
+  width:100%;height:100%;display:block;overflow:visible;
+}
+.humba-buf .hb-main{
+  color:var(--hb-from);
+  transform-box:view-box;
+  transform-origin:256px 256px;
+  will-change:transform;
+  animation:
+    humbaBufSpin var(--hb-dur) cubic-bezier(0.62, 0, 0.28, 1) infinite,
+    humbaBufColor var(--hb-dur) ease-in-out infinite;
+}
+.humba-buf .hb-sat{
+  color:var(--hb-sat);
+  transform-box:fill-box;
+  transform-origin:center;
+  will-change:transform,opacity;
+  filter:drop-shadow(0 0 5px var(--hb-sat-glow));
+  animation:humbaSatLife var(--hb-dur) cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+.humba-buf-inline{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+@keyframes humbaBufSpin{
+  0%,8%{transform:rotate(0deg) scale(1)}
+  48%,64%{transform:rotate(90deg) scale(1.05)}
+  92%,100%{transform:rotate(180deg) scale(1)}
+}
+@keyframes humbaBufColor{
+  0%,10%{color:var(--hb-from);filter:drop-shadow(0 0 0 transparent)}
+  46%,64%{color:var(--hb-to);filter:drop-shadow(0 0 7px var(--hb-glow))}
+  90%,100%{color:var(--hb-from);filter:drop-shadow(0 0 0 transparent)}
+}
+@keyframes humbaSatLife{
+  0%,8%{opacity:0;transform:scale(0) rotate(-45deg)}
+  16%{opacity:1;transform:scale(0.86) rotate(-22deg)}
+  48%,64%{opacity:1;transform:scale(1) rotate(0deg)}
+  79%,100%{opacity:0;transform:scale(0) rotate(35deg)}
+}
+@keyframes humbaSatCalm{
+  0%,100%{opacity:0.42;transform:scale(0.94)}
+  50%{opacity:1;transform:scale(1)}
+}
+@media (prefers-reduced-motion: reduce){
+  .humba-buf .hb-main{
+    animation:humbaBufColor 5.4s ease-in-out infinite;
+    transform:none;
+  }
+  .humba-buf .hb-sat{
+    animation:humbaSatCalm 5.4s ease-in-out infinite;
+    transform:scale(1);
+  }
+}
+@media (forced-colors: active){
+  .humba-buf .hb-main,
+  .humba-buf .hb-sat{color:CanvasText;filter:none}
+}
 
 /* Light Theme (Storyteller Ivory) Overrides for Redesigned Create Flow */
 html.is-light-theme #cue-deck-overlay{background:var(--bg)}
@@ -3363,12 +3448,34 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => globalThis.crypto?.randomUUID?.() || `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-function toast(msg){
+const HUMBA_BUF_PLUS_PATH = 'M213 100 C242 100 270 100 299 100 C299 138 299 175 299 213 C337 213 374 213 412 213 C412 242 412 270 412 299 C374 299 337 299 299 299 C299 337 299 374 299 412 C270 412 242 412 213 412 C213 374 213 337 213 299 C175 299 138 299 100 299 C100 270 100 242 100 213 C138 213 175 213 213 213 C213 175 213 138 213 100 Z';
+const HUMBA_BUF_STAR_PATH = 'M256 50 C256 50 256 50 256 50 C274 122 289 165 318 194 C347 223 390 238 462 256 C462 256 462 256 462 256 C390 274 347 289 318 318 C289 347 274 390 256 462 C256 462 256 462 256 462 C238 390 223 347 194 318 C165 289 122 274 50 256 C50 256 50 256 50 256 C122 238 165 223 194 194 C223 165 238 122 256 50 Z';
+const HUMBA_BUF_MINI_STAR_PATH = 'M0 -62 C5 -40 10 -27 19 -19 C27 -10 40 -5 62 0 C40 5 27 10 19 19 C10 27 5 40 0 62 C-5 40 -10 27 -19 19 C-27 10 -40 5 -62 0 C-40 -5 -27 -10 -19 -19 C-10 -27 -5 -40 0 -62 Z';
+const HUMBA_BUF_SAT_ARC = 'M106 406 C-128 158 96 -152 414 98';
+
+function humbaBufferIconHtml({ size=18, tone='dark', label='' }={}){
+  const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const dur = reduced ? '5.4s' : '2.2s';
+  const cls = tone === 'accent' ? 'humba-buf is-on-accent' : (tone === 'dark-surface' ? 'humba-buf is-dark-surface' : 'humba-buf');
+  const a11y = label ? `role="status" aria-live="polite" aria-label="${esc(label)}"` : 'aria-hidden="true"';
+  const satOrbit = reduced
+    ? `<g class="hb-sat-orbit" transform="translate(414 98)"><g class="hb-sat"><path fill="currentColor" d="${HUMBA_BUF_MINI_STAR_PATH}"/></g></g>`
+    : `<g class="hb-sat-orbit"><animateMotion dur="${dur}" repeatCount="indefinite" calcMode="spline" path="${HUMBA_BUF_SAT_ARC}" keyTimes="0;0.10;0.48;0.82;0.83;1" keyPoints="0;0;1;1;0;0" keySplines="0 0 1 1;0.45 0 0.2 1;0 0 1 1;0 0 1 1;0 0 1 1"/><g class="hb-sat"><path fill="currentColor" d="${HUMBA_BUF_MINI_STAR_PATH}"/></g></g>`;
+  return `<span class="${cls}" style="--hb-size:${Number(size)||18}px;--hb-dur:${dur}" ${a11y}><svg viewBox="0 0 512 512" aria-hidden="true"><g class="hb-main"><path fill="currentColor" d="${HUMBA_BUF_PLUS_PATH}"><animate attributeName="d" dur="${dur}" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.08;0.48;0.64;0.92;1" keySplines="0 0 1 1;0.62 0 0.28 1;0 0 1 1;0.62 0 0.28 1;0 0 1 1" values="${HUMBA_BUF_PLUS_PATH};${HUMBA_BUF_PLUS_PATH};${HUMBA_BUF_STAR_PATH};${HUMBA_BUF_STAR_PATH};${HUMBA_BUF_PLUS_PATH};${HUMBA_BUF_PLUS_PATH}"/></path></g>${satOrbit}</svg></span>`;
+}
+window.humbaBufferIconHtml = humbaBufferIconHtml;
+
+function toast(msg, opts){
   const el = $('#toast');
-  el.textContent = msg;
+  const isLoading = Boolean(opts && opts.loading);
+  if(isLoading){
+    el.innerHTML = `${humbaBufferIconHtml({size:16, tone:'dark-surface'})}<span>${esc(msg)}</span>`;
+  } else {
+    el.textContent = msg;
+  }
   el.classList.add('show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(()=>el.classList.remove('show'), 3200);
+  toast._t = setTimeout(()=>el.classList.remove('show'), isLoading ? 12000 : 3200);
 }
 
 const POOL_PRESETS = ['Warm','Casual','Funny','Storytelling','Educational','Soft-Sell','Gen Z','Bold','Travel','Lifestyle','Affiliate'];
@@ -6502,7 +6609,7 @@ function cdBuildT3(){
     const shortLbl = String(h.vibe || h.label || CD_VIBES[i]?.label || 'Hook').toUpperCase();
     let bodyHtml = '';
     if(cdHooksBusy){
-      bodyHtml = `<div class="cd-shimmer-wrap"><p class="cd-shimmer-lbl">✨ Crafting 5 hooks for ${esc(cdItem?.platform||'TikTok')}…</p><div class="cd-shimmer-line" style="width:94%"></div><div class="cd-shimmer-line" style="width:76%"></div><div class="cd-shimmer-line" style="width:88%"></div></div>`;
+      bodyHtml = `<div class="cd-shimmer-wrap"><p class="cd-shimmer-lbl">${humbaBufferIconHtml({size:18, tone:'accent'})}<span>Crafting 5 hooks for ${esc(cdItem?.platform||'TikTok')}…</span></p><div class="cd-shimmer-line" style="width:94%"></div><div class="cd-shimmer-line" style="width:76%"></div><div class="cd-shimmer-line" style="width:88%"></div></div>`;
     } else if(cdHooksErr){
       bodyHtml = `<div class="cd-error-box">${esc(cdHooksErr)}<br><br><button type="button" class="cd-t3-foot-btn" data-no-drag data-cd-retry-hooks style="text-decoration:underline">Try Again</button></div>`;
     } else if(h.text){
@@ -6995,7 +7102,7 @@ function cdBuildT4(withCascade=false, enterIdx=null){
   if(cdScriptBusy){
     readBtn?.classList.remove('is-shown');
     if(t4UtilRow) t4UtilRow.style.display = 'none';
-    t4Body.innerHTML = `<div class="cd-t4-box"><div class="cd-shimmer-wrap" style="padding:4px 0"><p class="cd-shimmer-lbl is-dark">✨ Writing ${esc(cdItem?.targetDuration||'30s')} ${esc(cdItem?.platform||'TikTok')} body…</p><div class="cd-shimmer-line is-dark" style="width:92%"></div><div class="cd-shimmer-line is-dark" style="width:80%"></div><div class="cd-shimmer-line is-dark" style="width:95%"></div></div></div>`;
+    t4Body.innerHTML = `<div class="cd-t4-box"><div class="cd-shimmer-wrap" style="padding:4px 0"><p class="cd-shimmer-lbl is-dark">${humbaBufferIconHtml({size:18, tone:'dark'})}<span>Writing ${esc(cdItem?.targetDuration||'30s')} ${esc(cdItem?.platform||'TikTok')} body…</span></p><div class="cd-shimmer-line is-dark" style="width:92%"></div><div class="cd-shimmer-line is-dark" style="width:80%"></div><div class="cd-shimmer-line is-dark" style="width:95%"></div></div></div>`;
     return;
   }
   if(cdScriptErr){
@@ -7069,7 +7176,7 @@ function cdBuildT4(withCascade=false, enterIdx=null){
             <button type="button" class="cd-t4-del" data-bdel="${idx}" title="Delete beat" aria-label="Delete beat">${trashSvg}</button>
           </div>
         </div>
-        ${showVisTa ? `<textarea class="cd-t4-vis-ta" rows="1" spellcheck="false" data-bvis="${idx}" aria-label="Visual direction" placeholder="[Visual: ...]">${esc(visTxt)}</textarea>` : ''}
+        ${showVisTa ? `<textarea class="cd-t4-vis-ta" rows="1" spellcheck="false" data-bvis="${idx}" aria-label="Visual direction" placeholder="Visual: ...">${esc(visTxt)}</textarea>` : ''}
         <textarea class="cd-t4-box-ta" rows="2" spellcheck="false" data-bta="${idx}" placeholder="${ph}">${esc(displayVal)}</textarea>
       </div>
     </div>${addSlotHtml(idx + 1)}`;
@@ -7081,7 +7188,7 @@ function cdBuildT4(withCascade=false, enterIdx=null){
     <div class="cd-t4-regen-hint" aria-hidden="true">↻ Regenerate Closing</div>
     <div class="cd-t4-box is-closing" data-cbox>
       <div class="cd-t4-box-hdr"><span class="cd-t4-box-lbl">Closing / CTA</span></div>
-      ${showCtaVisTa ? `<textarea class="cd-t4-vis-ta" rows="1" spellcheck="false" data-cvis aria-label="Closing visual direction" placeholder="[Visual: ...]">${esc(ctaVis)}</textarea>` : ''}
+      ${showCtaVisTa ? `<textarea class="cd-t4-vis-ta" rows="1" spellcheck="false" data-cvis aria-label="Closing visual direction" placeholder="Visual: ...">${esc(ctaVis)}</textarea>` : ''}
       <textarea class="cd-t4-box-ta" rows="2" spellcheck="false" data-cta placeholder="Write your closing statement / CTA…">${esc(ctaVal)}</textarea>
     </div>
   </div>`;
@@ -7146,7 +7253,7 @@ function cdBuildT4(withCascade=false, enterIdx=null){
             visTa.spellcheck = false;
             visTa.dataset.bvis = String(i);
             visTa.setAttribute('aria-label', 'Visual direction');
-            visTa.placeholder = '[Visual: ...]';
+            visTa.placeholder = 'Visual: ...';
             ta.parentNode?.insertBefore(visTa, ta);
             bindVisInput(visTa);
           }
@@ -7174,7 +7281,7 @@ function cdBuildT4(withCascade=false, enterIdx=null){
       const ins = Number(btn.dataset.t4Expand);
       cdCloseAllT4AddMenus();
       btn.disabled = true;
-      toast('Expanding beat…');
+      toast('Expanding beat…', { loading: true });
       try{
         await expandBeatAtIndexAI(cdItem, ins);
         cdBuildT4(false, ins);
@@ -7190,7 +7297,7 @@ function cdBuildT4(withCascade=false, enterIdx=null){
       e.stopPropagation();
       const idx = Number(btn.dataset.bai);
       btn.disabled = true;
-      toast('Writing beat…');
+      toast('Writing beat…', { loading: true });
       try{
         const res = await generateNewBeatAtIndexAI(cdItem, idx);
         cdBuildT4(false, idx);
@@ -7244,7 +7351,7 @@ function cdBuildT4(withCascade=false, enterIdx=null){
           cVisTa.spellcheck = false;
           cVisTa.dataset.cvis = '';
           cVisTa.setAttribute('aria-label', 'Closing visual direction');
-          cVisTa.placeholder = '[Visual: ...]';
+          cVisTa.placeholder = 'Visual: ...';
           cTa.parentNode?.insertBefore(cVisTa, cTa);
           bindCtaVisInput(cVisTa);
         }
@@ -7764,7 +7871,7 @@ Write the 1-sentence idea in the creator's natural language (from their +humbapr
 $('#plus-photo-input').addEventListener('change', async e=>{
   const file = e.target.files?.[0];
   if(!file) return;
-  toast('📷 Analyzing photo with Gemini Vision (0 KB stored)…');
+  toast('Analyzing photo with Gemini Vision (0 KB stored)…', { loading: true });
   try{
     const ideaText = await analyzePhotoIdeaZeroStorage(file);
     openPlusPopup('idea', ideaText);
@@ -8258,7 +8365,16 @@ Return ONLY valid JSON (no extra text outside JSON):
 }
 
 function isVisualCueLine(line){
-  return /^\s*\[[^\]]+\]\s*$/.test(String(line || ''));
+  const s = String(line || '').trim();
+  return /^\[[^\]]+\]$/.test(s) || /^Visual\s*:/i.test(s);
+}
+function formatVisualDisplay(text){
+  return String(text || '')
+    .replace(/\r/g, '')
+    .split('\n')
+    .map(line => line.trim().replace(/^\[([\s\S]*)\]$/, '$1').trim())
+    .filter(Boolean)
+    .join('\n');
 }
 function splitVisualAndBeat(text){
   const lines = String(text || '').replace(/\r/g, '').split('\n');
@@ -8266,11 +8382,11 @@ function splitVisualAndBeat(text){
   const beatLines = [];
   for(const line of lines){
     if(isVisualCueLine(line)){
-      visLines.push(line.trim());
+      visLines.push(formatVisualDisplay(line));
     } else {
       const m = line.match(/^\s*(\[Visual:[^\]]+\])\s*(.+)$/i);
       if(m){
-        visLines.push(m[1].trim());
+        visLines.push(formatVisualDisplay(m[1]));
         beatLines.push(m[2].trim());
       } else {
         beatLines.push(line);
@@ -8278,12 +8394,18 @@ function splitVisualAndBeat(text){
     }
   }
   return {
-    visual: visLines.join('\n').trim(),
+    visual: formatVisualDisplay(visLines.join('\n')),
     spoken: beatLines.join('\n').trim()
   };
 }
 function combineVisualAndBeat(visual, spoken){
-  const v = String(visual || '').trim();
+  const vLines = String(visual || '')
+    .replace(/\r/g, '')
+    .split('\n')
+    .map(l => l.trim().replace(/^\[([\s\S]*)\]$/, '$1').trim())
+    .filter(Boolean)
+    .map(l => (/^Visual\s*:/i.test(l) ? `[${l}]` : `[Visual: ${l}]`));
+  const v = vLines.join('\n');
   const s = String(spoken || '').trim();
   if(v && s) return `${v}\n${s}`;
   return v || s;
@@ -8311,14 +8433,14 @@ function mergeVisualPairsInLines(lines){
 }
 function hasVisualCues(text){
   const s = String(text || '');
-  return /^\s*\[Visual:[^\]]*\]/im.test(s) || /^\s*\[[^\]]+\]\s*$/m.test(s);
+  return /^\s*\[?Visual\s*:[^\n]*/im.test(s) || /^\s*\[[^\]]+\]\s*$/m.test(s);
 }
 function stripVisualCues(text){
   return String(text || '')
     .split(/\n{2,}/)
     .map(block => block
       .split(/\n/)
-      .filter(line => !/^\s*\[[^\]]+\]\s*$/.test(line))
+      .filter(line => !isVisualCueLine(line))
       .join('\n')
       .replace(/\[Visual:[^\]]*\]\s*/gi, '')
       .trim()
@@ -8763,7 +8885,7 @@ async function toggleMicCapture(targetSelector='#cap-raw', btnSelector='#mic-cap
       const btn = $(btnSelector);
       if(btn) btn.classList.remove('is-recording');
       const blob = new Blob(recChunks, {type: mediaRec.mimeType || 'audio/webm'});
-      toast('Transcribing with Gemini Audio…');
+      toast('Transcribing with Gemini Audio…', { loading: true });
       try{
         const b64 = await fileToBase64(blob);
         const {text} = await geminiGenerate([
@@ -10810,7 +10932,7 @@ function renderTestingOnboarding(body){
     // SLIDE 3: Personalized AI Search Findings (Zero-Friction Auto-Detect + Clarify ONLY if unlisted brand + More Angles up to 10)
     slideHtml = `
       <div>
-        <h3 class="ob-h">${s.busyAngles ? 'Researching your topic…' : (s.needsClarify ? 'Tell me a little more' : 'Are these your kind of content?')}</h3>
+        <h3 class="ob-h">${s.busyAngles ? `<span class="humba-buf-inline">${humbaBufferIconHtml({size:20, tone:'dark'})}<span>Researching your topic…</span></span>` : (s.needsClarify ? 'Tell me a little more' : 'Are these your kind of content?')}</h3>
         <p class="ob-s">${s.busyAngles ? 'Auto-detecting real context from your +humbaprint.' : (s.needsClarify ? esc(s.clarifyQuestion || 'Is this a new brand, company, or product?') : 'Tap any that fit your style, or load more angles.')}</p>
       </div>
       ${(!s.busyAngles && s.needsClarify) ? `
@@ -10903,7 +11025,7 @@ function renderTestingOnboarding(body){
         <h3 class="ob-h">Sound Check ✨</h3>
         <p class="ob-s">Live hooks for <strong style="color:#fff">${esc(who)}</strong> in <strong style="color:var(--accent)">${esc(s.lang||'your language')}</strong>.</p>
       </div>
-      ${s.busyHooks ? `<p class="sub">Writing live A vs B hooks…</p>` : s.abHooks ? `
+      ${s.busyHooks ? `<p class="sub humba-buf-inline">${humbaBufferIconHtml({size:18, tone:'dark'})}<span>Writing live A vs B hooks…</span></p>` : s.abHooks ? `
         <button type="button" class="ob-ab-card ${s.abPick==='A'?'picked':''}" data-ob-ab="A">
           <div class="row-between" style="margin-bottom:5px">
             <span class="eyebrow">Option A · Warm Story</span>
@@ -12416,7 +12538,7 @@ function renderSheet(){
           <div class="row" style="margin-top:4px">
             <button type="button" class="btn-danger-soft" style="flex:0 0 auto;padding:9px 12px" data-act="delete-item" aria-label="Delete idea">Delete</button>
             <button type="button" style="flex:1" data-act="idea-stage" data-val="direction">Input More Data</button>
-            <button type="button" class="primary" style="flex:1" data-act="run-hooks" ${aiBusy?'disabled':''}>${aiBusy?'Generating…':'⚡ Create Script'}</button>
+            <button type="button" class="primary" style="flex:1" data-act="run-hooks" ${aiBusy?'disabled':''}>${aiBusy?`<span class="humba-buf-inline">${humbaBufferIconHtml({size:15, tone:'accent'})}<span>Generating…</span></span>`:'⚡ Create Script'}</button>
           </div>
         </div>
       ` : ideaStageTab==='direction' ? `
@@ -12488,7 +12610,7 @@ function renderSheet(){
             ${(isRev && it.presetMode==='custom') ? renderReviewPlacementGraphs('customRp', activeRp, true) : ''}
           </div>
 
-          <button type="button" class="primary" style="width:100%" data-act="run-hooks" ${aiBusy?'disabled':''}>${aiBusy?'Generating 5 Hooks…':'✨ Generate 5 Hooks'}</button>
+          <button type="button" class="primary" style="width:100%" data-act="run-hooks" ${aiBusy?'disabled':''}>${aiBusy?`<span class="humba-buf-inline">${humbaBufferIconHtml({size:15, tone:'accent'})}<span>Generating 5 Hooks…</span></span>`:'✨ Generate 5 Hooks'}</button>
         </div>
       ` : ideaStageTab==='hooks' ? `
         <div class="card" style="display:flex;flex-direction:column;gap:12px">
@@ -12512,10 +12634,10 @@ function renderSheet(){
                 </button>`;
               }).join('')}
             </div>
-            <button type="button" class="primary" style="width:100%;margin-top:4px" data-act="run-ai" ${aiBusy?'disabled':''}>${aiBusy?'Researching & Crafting Script…':'✨ Craft Full Script'}</button>
+            <button type="button" class="primary" style="width:100%;margin-top:4px" data-act="run-ai" ${aiBusy?'disabled':''}>${aiBusy?`<span class="humba-buf-inline">${humbaBufferIconHtml({size:15, tone:'accent'})}<span>Researching &amp; Crafting Script…</span></span>`:'✨ Craft Full Script'}</button>
           ` : `<div style="text-align:center;padding:24px 8px">
             <p class="sub" style="margin-bottom:14px">Generate 5 distinct hooks first so your full script hits the exact vibe you want.</p>
-            <button type="button" class="primary" data-act="run-hooks" ${aiBusy?'disabled':''}>${aiBusy?'Generating…':'✨ Generate 5 Hooks'}</button>
+            <button type="button" class="primary" data-act="run-hooks" ${aiBusy?'disabled':''}>${aiBusy?`<span class="humba-buf-inline">${humbaBufferIconHtml({size:15, tone:'accent'})}<span>Generating…</span></span>`:'✨ Generate 5 Hooks'}</button>
           </div>`}
         </div>
       ` : `
@@ -12534,7 +12656,7 @@ function renderSheet(){
             <textarea data-item-field="caption" rows="3">${esc(it.caption)}</textarea>
           </div>
           ${it.aiSources?.length?`<details class="card"><summary style="cursor:pointer;font-size:12px;font-weight:750;color:var(--accent)">🔍 Web Research Sources (${it.aiSources.length})</summary><ul style="margin:10px 0 0;padding-left:18px;font-size:12px;line-height:1.7">${it.aiSources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">${esc(s.title||s.url)} ↗</a></li>`).join('')}</ul></details>`:''}
-        ` : `<div class="card" style="text-align:center;padding:28px 16px"><p class="sub" style="margin-bottom:14px">Pick a hook or craft your script directly.</p><button type="button" class="primary" data-act="run-hooks" ${aiBusy?'disabled':''}>${aiBusy?'Generating…':'✨ Generate 5 Hooks'}</button></div>`}
+        ` : `<div class="card" style="text-align:center;padding:28px 16px"><p class="sub" style="margin-bottom:14px">Pick a hook or craft your script directly.</p><button type="button" class="primary" data-act="run-hooks" ${aiBusy?'disabled':''}>${aiBusy?`<span class="humba-buf-inline">${humbaBufferIconHtml({size:15, tone:'accent'})}<span>Generating…</span></span>`:'✨ Generate 5 Hooks'}</button></div>`}
       `}
     `;
     if(ideaStageTab==='direction') initSlidingToggles();
@@ -12678,7 +12800,7 @@ function renderSheet(){
     const rhythm = space.humbaprint?.weeklyRhythm || 3;
     ey.textContent = '30-DAY AI CONTENT CALENDAR';
     ti.textContent = monthLabel;
-    right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="fill-calendar" ${aiBusy?'disabled':''}>${aiBusy?'Filling…':'✨ Fill Month'}</button>`;
+    right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="fill-calendar" ${aiBusy?'disabled':''}>${aiBusy?`<span class="humba-buf-inline">${humbaBufferIconHtml({size:15, tone:'accent'})}<span>Filling…</span></span>`:'✨ Fill Month'}</button>`;
 
     const cellsHtml = [];
     ['S','M','T','W','T','F','S'].forEach(d=>cellsHtml.push(`<div class="cal-dow">${d}</div>`));
@@ -13083,7 +13205,7 @@ function renderSheet(){
         <div class="row">
           <input type="file" id="copy-media-input" accept="video/*,image/*" style="display:none">
           <button type="button" style="flex:1" data-act="pick-copy-media" ${aiBusy?'disabled':''}>📎 Study Clip (0 KB)</button>
-          <button type="button" class="primary" style="flex:1" data-act="run-copy-ai" ${aiBusy?'disabled':''}>${aiBusy?'Writing…':'✨ Write Copy'}</button>
+          <button type="button" class="primary" style="flex:1" data-act="run-copy-ai" ${aiBusy?'disabled':''}>${aiBusy?`<span class="humba-buf-inline">${humbaBufferIconHtml({size:15, tone:'accent'})}<span>Writing…</span></span>`:'✨ Write Copy'}</button>
         </div>
       </div>
       ${cd.output?`<div class="card" style="display:flex;flex-direction:column;gap:10px">
@@ -13870,7 +13992,7 @@ document.addEventListener('click', async e=>{
     const raw = $('#exp-raw')?.value.trim() || '';
     const title = $('#exp-title')?.value.trim() || '';
     if(!raw && !title){ toast('Type or speak what content you want to create.'); return; }
-    if(aiBusy){ toast('AI is currently generating…'); return; }
+    if(aiBusy){ toast('AI is currently generating…', { loading: true }); return; }
     const platform = $('#exp-platform')?.value || bcState.plat || 'TikTok';
     const targetDuration = $('#exp-dur')?.value || bcState.dur || '30s';
     const videoStyle = $('#exp-style')?.value || bcState.style || 'On Camera';
