@@ -811,6 +811,16 @@ html.is-standalone-pwa .sheet-scroll{
 .t5-top-bar{
   display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px;
 }
+.t5-top-acts{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.t5-vis-btn{
+  border:none!important;border-radius:999px!important;padding:6px 12px!important;min-height:30px!important;
+  background:rgba(255,255,255,0.08)!important;color:rgba(247,244,240,0.78)!important;
+  font-family:inherit;font-size:11.5px!important;font-weight:750!important;cursor:pointer;
+  transition:background .16s ease, color .16s ease, transform .14s ease;
+}
+.t5-vis-btn:active{transform:scale(0.95)}
+.t5-vis-btn.is-hidden{background:var(--accent)!important;color:var(--accent-ink)!important}
+.t5-vis-btn.hidden{display:none!important}
 .t5-kicker{
   font-size:10.5px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;
   color:rgba(255,255,255,0.40);margin:0;
@@ -855,6 +865,15 @@ html.is-standalone-pwa .sheet-scroll{
 .read-body.sz-large .read-text.is-hook{font-size:23px}
 .read-body.sz-xl .read-text{font-size:24px;line-height:1.55}
 .read-body.sz-xl .read-text.is-hook{font-size:28px;line-height:1.35}
+.read-beats{display:flex;flex-direction:column;gap:18px}
+.read-beat{display:flex;flex-direction:column;gap:4px}
+.read-vis{
+  white-space:pre-wrap;font-weight:300;line-height:1.45;
+  color:rgba(247,244,240,0.54);margin:0;letter-spacing:0.005em;
+}
+.read-body.sz-normal .read-vis{font-size:13.5px}
+.read-body.sz-large .read-vis{font-size:15.5px}
+.read-body.sz-xl .read-vis{font-size:18.5px}
 .read-footer{
   position:absolute;left:0;right:0;bottom:0;z-index:20;
   display:flex;align-items:center;justify-content:space-between;
@@ -1092,6 +1111,9 @@ html.is-light-theme .t5-copy-cap{color:rgba(26,19,14,0.52)!important}
 html.is-light-theme .read-text{color:rgba(26,19,14,0.88)}
 html.is-light-theme .read-text.is-closing{color:#92400e}
 html.is-light-theme .read-text.is-caption{color:rgba(26,19,14,0.62)}
+html.is-light-theme .t5-vis-btn{background:rgba(26,19,14,0.07)!important;color:rgba(26,19,14,0.78)!important}
+html.is-light-theme .t5-vis-btn.is-hidden{background:var(--accent)!important;color:var(--accent-ink)!important}
+html.is-light-theme .read-vis{color:rgba(26,19,14,0.52)}
 
 html.is-light-theme .lg-car-fg{background:rgba(255,252,246,0.58);box-shadow:inset 0 0 0 1px rgba(26,19,14,0.08)}
 html.is-light-theme .lg-car-card.is-center .lg-car-fg{background:linear-gradient(148deg, rgba(255,255,255,0.62) 0%, rgba(255,252,246,0.34) 58%, rgba(243,237,228,0.44) 100%);box-shadow:0 14px 32px rgba(62,39,18,0.14), inset 0 0 0 1px rgba(255,255,255,0.72)}
@@ -1815,12 +1837,12 @@ html.is-light-theme .plus-popup-card.is-glass-orb{background:linear-gradient(155
 #toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);background:rgba(24,29,40,0.94);color:#fff;border:1px solid var(--accent-border);padding:11px 18px;border-radius:12px;max-width:min(420px,90vw);font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:100;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,0.5)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* === Redesigned 4-Tier Create Flow (Locked CARD_ATOM: W=312 | H=430 | Rad=25 | Y=2 | Gap=18 | Scale=0.91 | Bri=47% | LblPad=64) === */
+/* === Redesigned 4-Tier Create Flow (Locked CARD_ATOM: W=312 | H=488 | Rad=30 | Y=0 | Gap=18 | Scale=0.91 | Bri=70% | LblPad=48) === */
 #cue-deck-overlay{
   --cd-w:min(312px, calc(100vw - 36px));
-  --cd-h:min(430px, calc(100dvh - 220px));
-  --cd-rad:25px;
-  --cd-y:2px;
+  --cd-h:min(488px, calc(100dvh - 180px));
+  --cd-rad:30px;
+  --cd-y:0px;
   --cd-pad:22px;
   --cd-t4-top:max(calc(env(safe-area-inset-top,0px) + 54px), 58px);
   position:fixed;inset:0;width:100%;height:100dvh;min-height:100vh;
@@ -2241,7 +2263,7 @@ html.is-light-theme .plus-popup-card.is-glass-orb{background:linear-gradient(155
 }
 .cd-start-btn:active{transform:scale(0.96)}
 
-/* ============ T3 VERTICAL PEEK REEL (Exact Locked CARD_ATOM: 312×430, r=25, gap=18, scale=0.91, bri=47%, lblPad=64) ============ */
+/* ============ T3 VERTICAL PEEK REEL (Exact Locked CARD_ATOM: 312×488, r=30, gap=18, scale=0.91, bri=70%, lblPad=48) ============ */
 .cd-t3-layer{
   position:absolute;inset:0;z-index:20;
   opacity:0;pointer-events:none;touch-action:none;
@@ -2302,7 +2324,7 @@ html.is-light-theme .plus-popup-card.is-glass-orb{background:linear-gradient(155
   font-family:inherit;font-size:11.5px!important;font-weight:800!important;color:var(--cd-ink)!important;
 }
 .cd-t3-peek-top,.cd-t3-peek-bot{
-  position:absolute;left:0;right:0;height:64px;
+  position:absolute;left:0;right:0;height:48px;
   display:flex;align-items:center;justify-content:center;
   font-size:15.5px;font-weight:850;letter-spacing:0.08em;text-transform:uppercase;
   color:var(--cd-ink);pointer-events:none;opacity:0;will-change:opacity;
@@ -2449,6 +2471,15 @@ html.is-light-theme .plus-popup-card.is-glass-orb{background:linear-gradient(155
   color:#f7f4f0!important;overflow:hidden;display:block;user-select:text;-webkit-user-select:text;
 }
 .cd-t4-box-ta::placeholder{color:rgba(255,255,255,0.3)}
+.cd-t4-vis-ta{
+  width:100%!important;border:none!important;border-bottom:1px solid rgba(255,255,255,0.07)!important;
+  background:transparent!important;outline:none!important;box-shadow:none!important;
+  resize:none!important;padding:0 0 6px!important;margin:0 0 7px!important;border-radius:0!important;
+  font-family:inherit;font-size:12px!important;font-weight:300!important;line-height:1.38!important;
+  letter-spacing:0.005em;color:rgba(247,244,240,0.60)!important;
+  overflow:hidden;display:block;user-select:text;-webkit-user-select:text;
+}
+.cd-t4-vis-ta::placeholder{color:rgba(255,255,255,0.26)}
 
 /* Inline + -> Expand & Beat */
 .cd-t4-add-slot{
@@ -2589,6 +2620,7 @@ html.is-light-theme .cd-t4-box{background:rgba(255,252,246,0.86);border-color:rg
 html.is-light-theme .cd-t4-box.is-closing{background:rgba(var(--accent-rgb,245,158,11),0.14);border-color:rgba(var(--accent-rgb,245,158,11),0.45)}
 html.is-light-theme .cd-t4-box-lbl{color:rgba(26,19,14,0.48)}
 html.is-light-theme .cd-t4-box-ta{color:#1a130e!important}
+html.is-light-theme .cd-t4-vis-ta{color:rgba(26,19,14,0.56)!important;border-bottom-color:rgba(26,19,14,0.08)!important}
 html.is-light-theme .cd-t4-del{color:rgba(26,19,14,0.42)!important}
 html.is-light-theme .cd-t4-swipe-hint{color:rgba(26,19,14,0.40)}
 html.is-light-theme .cd-t4-add-btn{color:rgba(26,19,14,0.30)!important}
@@ -2830,7 +2862,7 @@ html.is-light-theme .cd-vis-pill{border-color:rgba(26,19,14,0.18)!important;back
       <!-- Unified Dark Cardless T1 & T2 Surface -> Border Trace -> Solid Card -> 3D Flip -->
       <article class="cd-c12-card" id="cd-card-0">
         <div class="cd-emerge-bg" aria-hidden="true"></div>
-        <svg class="cd-trace-svg" id="cd-trace-svg" viewBox="0 0 312 430" aria-hidden="true">
+        <svg class="cd-trace-svg" id="cd-trace-svg" viewBox="0 0 312 488" aria-hidden="true">
           <defs>
             <linearGradient id="cdTraceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#fde68a"/>
@@ -2937,7 +2969,10 @@ html.is-light-theme .cd-vis-pill{border-color:rgba(26,19,14,0.18)!important;back
     <div class="sheet-scroll">
       <div class="t5-top-bar">
         <p class="t5-kicker">T5 · READ</p>
-        <button type="button" id="t5-edit-btn" class="t5-edit-btn">Edit</button>
+        <div class="t5-top-acts">
+          <button type="button" id="t5-vis-btn" class="t5-vis-btn hidden">Hide Visual</button>
+          <button type="button" id="t5-edit-btn" class="t5-edit-btn">Edit</button>
+        </div>
       </div>
       <h2 id="read-title" class="t5-title"></h2>
       <p id="read-whisper" class="t5-whisper"></p>
@@ -5658,7 +5693,7 @@ function closePlusPopup(){
 }
 
 /* === Redesigned Create Flow Controller (T1 -> T2 Cardless -> Morph + 3D Flip -> T3 Vertical Peek Reel -> T4 Cardless Box Stack) === */
-const CD_ATOM = { w: 312, h: 430, rad: 25, y: 2, gap: 18, sideScale: 0.91, sideBri: 0.47, lblPad: 64 };
+const CD_ATOM = { w: 312, h: 488, rad: 30, y: 0, gap: 18, sideScale: 0.91, sideBri: 0.70, lblPad: 48 };
 const CD_VIBES = [
   { vibe:'curiosity', label:'Curiosity' },
   { vibe:'story',     label:'Story' },
@@ -5722,7 +5757,7 @@ function cdGetCardMetrics(){
   const vw = window.innerWidth || 390;
   const vh = window.innerHeight || 740;
   const w = Math.min(CD_ATOM.w, Math.max(260, vw - 36));
-  const h = Math.min(CD_ATOM.h, Math.max(360, vh - 220));
+  const h = Math.min(CD_ATOM.h, Math.max(360, vh - 180));
   const top = Math.round((vh - h) / 2 + CD_ATOM.y);
   const left = Math.round((vw - w) / 2);
   const stepY = h * (1 + CD_ATOM.sideScale) / 2 + CD_ATOM.gap;
@@ -6901,9 +6936,12 @@ function cdBuildT4(withCascade=false, enterIdx=null){
     cdT4HookBound = true;
     t4HookTa?.addEventListener('input', () => {
       if(!cdItem) return;
-      cdItem.hook = t4HookTa.value;
-      cdItem.selectedHook = t4HookTa.value;
-      if(cdItem.hookOptions?.[cdHookIdx]) cdItem.hookOptions[cdHookIdx].text = t4HookTa.value;
+      const val = (cdItem.hideVisual && t4HookTa._savedVis)
+        ? combineVisualAndBeat(t4HookTa._savedVis, t4HookTa.value)
+        : t4HookTa.value;
+      cdItem.hook = val;
+      cdItem.selectedHook = val;
+      if(cdItem.hookOptions?.[cdHookIdx]) cdItem.hookOptions[cdHookIdx].text = val;
       cdAutoGrowTa(t4HookTa);
       saveSpace(space);
     });
@@ -6928,7 +6966,12 @@ function cdBuildT4(withCascade=false, enterIdx=null){
       t4HookBox, t4HookSlot,
       () => regenerateSingleHookAI(cdItem, cdHookIdx),
       fresh => {
-        if(t4HookTa){ t4HookTa.value = fresh; cdAutoGrowTa(t4HookTa); }
+        if(t4HookTa){
+          const hkNew = splitVisualAndBeat(fresh);
+          t4HookTa._savedVis = hkNew.visual;
+          t4HookTa.value = cdItem?.hideVisual ? hkNew.spoken : fresh;
+          cdAutoGrowTa(t4HookTa);
+        }
         toast('Hook refreshed');
       }
     );
@@ -6938,7 +6981,10 @@ function cdBuildT4(withCascade=false, enterIdx=null){
   const vibeTxt = (cdItem?.selectedHookVibe || cdItem?.hookOptions?.[cdHookIdx]?.vibe || 'Hook').toUpperCase();
   if(t4Vibe) t4Vibe.textContent = vibeTxt;
   if(t4HookTa){
-    t4HookTa.value = cdItem?.hook || cdItem?.selectedHook || '';
+    const rawHook = cdItem?.hook || cdItem?.selectedHook || '';
+    const hkParts = splitVisualAndBeat(rawHook);
+    t4HookTa._savedVis = hkParts.visual;
+    t4HookTa.value = cdItem?.hideVisual ? hkParts.spoken : rawHook;
     requestAnimationFrame(() => cdAutoGrowTa(t4HookTa));
   }
   if(withCascade){
@@ -6963,6 +7009,13 @@ function cdBuildT4(withCascade=false, enterIdx=null){
   const isBullets = cdItem.onCameraFormat === 'bullets';
   if(!Array.isArray(cdItem.scriptLines) || (!cdItem.scriptLines.length && cdItem.body)){
     cdItem.scriptLines = splitScriptToLines(cdItem.body, isBullets);
+  } else if(!isBullets && cdItem.scriptLines.length > 1){
+    const merged = mergeVisualPairsInLines(cdItem.scriptLines);
+    if(merged.length !== cdItem.scriptLines.length){
+      cdItem.scriptLines = merged;
+      cdItem.body = merged.map(l => l.text).join('\n\n');
+      saveSpace(space);
+    }
   }
   const lines = cdItem.scriptLines || [];
   const hideVis = Boolean(cdItem.hideVisual);
@@ -6996,11 +7049,15 @@ function cdBuildT4(withCascade=false, enterIdx=null){
   };
 
   let html = !lines.length ? addSlotHtml(0) : '';
+  const visByIdx = [];
   lines.forEach((ln, idx) => {
     const enterCls = enterIdx === idx ? ' is-box-enter-right' : '';
     const isExpBox = ln.kind === 'expand';
     const showAiBtn = Boolean(ln.isNewBeat || !String(ln.text || '').replace(/^•\s*/, '').trim());
-    const displayVal = hideVis ? stripVisualCues(ln.text) : ln.text;
+    const { visual: visTxt, spoken: beatTxt } = splitVisualAndBeat(ln.text);
+    visByIdx[idx] = visTxt;
+    const showVisTa = !isBullets && !hideVis && Boolean(visTxt);
+    const displayVal = showVisTa ? beatTxt : (hideVis ? beatTxt : (beatTxt || visTxt));
     const ph = ln.isNewBeat ? 'Type your beat, or tap ✨ AI to generate…' : 'Write your beat…';
     html += `<div class="cd-t4-box-slot" data-bslot="${idx}">
       <div class="cd-t4-regen-hint" aria-hidden="true">↻ Regenerate</div>
@@ -7012,15 +7069,19 @@ function cdBuildT4(withCascade=false, enterIdx=null){
             <button type="button" class="cd-t4-del" data-bdel="${idx}" title="Delete beat" aria-label="Delete beat">${trashSvg}</button>
           </div>
         </div>
+        ${showVisTa ? `<textarea class="cd-t4-vis-ta" rows="1" spellcheck="false" data-bvis="${idx}" aria-label="Visual direction" placeholder="[Visual: ...]">${esc(visTxt)}</textarea>` : ''}
         <textarea class="cd-t4-box-ta" rows="2" spellcheck="false" data-bta="${idx}" placeholder="${ph}">${esc(displayVal)}</textarea>
       </div>
     </div>${addSlotHtml(idx + 1)}`;
   });
-  const ctaVal = hideVis ? stripVisualCues(cdItem.cta || '') : (cdItem.cta || '');
+  const { visual: ctaVis, spoken: ctaSpoken } = splitVisualAndBeat(cdItem.cta || '');
+  const showCtaVisTa = !isBullets && !hideVis && Boolean(ctaVis);
+  const ctaVal = showCtaVisTa ? ctaSpoken : (hideVis ? ctaSpoken : (ctaSpoken || ctaVis));
   html += `<div class="cd-t4-box-slot" data-cslot>
     <div class="cd-t4-regen-hint" aria-hidden="true">↻ Regenerate Closing</div>
     <div class="cd-t4-box is-closing" data-cbox>
       <div class="cd-t4-box-hdr"><span class="cd-t4-box-lbl">Closing / CTA</span></div>
+      ${showCtaVisTa ? `<textarea class="cd-t4-vis-ta" rows="1" spellcheck="false" data-cvis aria-label="Closing visual direction" placeholder="[Visual: ...]">${esc(ctaVis)}</textarea>` : ''}
       <textarea class="cd-t4-box-ta" rows="2" spellcheck="false" data-cta placeholder="Write your closing statement / CTA…">${esc(ctaVal)}</textarea>
     </div>
   </div>`;
@@ -7036,24 +7097,30 @@ function cdBuildT4(withCascade=false, enterIdx=null){
     if(ent) setTimeout(() => ent.classList.remove('is-box-enter-right'), 380);
   }
   t4Body.querySelectorAll('textarea').forEach(ta => cdAutoGrowTa(ta));
-  t4Body.querySelectorAll('[data-bta]').forEach(ta => {
-    const i0 = Number(ta.dataset.bta);
-    const visLines = String(cdItem.scriptLines?.[i0]?.text || '').split('\n').filter(l => /^\s*\[[^\]]+\]\s*$/.test(l));
-    ta.addEventListener('input', () => {
-      const i = Number(ta.dataset.bta);
-      if(cdItem.scriptLines?.[i]){
-        cdItem.scriptLines[i].text = (hideVis && visLines.length)
-          ? `${visLines.join('\n')}\n${ta.value}`
-          : ta.value;
-        syncBody();
-      }
-      cdAutoGrowTa(ta);
-    });
-  });
   t4Body.querySelectorAll('[data-bbox]').forEach(boxEl => {
     const i = Number(boxEl.dataset.bbox);
     const slotEl = t4Body.querySelector(`[data-bslot="${i}"]`);
     const ta = boxEl.querySelector('[data-bta]');
+    let visTa = boxEl.querySelector('[data-bvis]');
+    let curVis = visByIdx[i] || '';
+    const bindVisInput = el => {
+      el?.addEventListener('input', () => {
+        curVis = el.value;
+        if(cdItem.scriptLines?.[i]){
+          cdItem.scriptLines[i].text = combineVisualAndBeat(curVis, ta ? ta.value : '');
+          syncBody();
+        }
+        cdAutoGrowTa(el);
+      });
+    };
+    bindVisInput(visTa);
+    ta?.addEventListener('input', () => {
+      if(cdItem.scriptLines?.[i]){
+        cdItem.scriptLines[i].text = combineVisualAndBeat(curVis, ta.value);
+        syncBody();
+      }
+      cdAutoGrowTa(ta);
+    });
     boxEl.querySelector('[data-bdel]')?.addEventListener('click', e => {
       e.stopPropagation();
       boxEl.classList.add('is-deleting');
@@ -7068,7 +7135,25 @@ function cdBuildT4(withCascade=false, enterIdx=null){
       boxEl, slotEl,
       () => regenerateSingleBeatAI(cdItem, i),
       fresh => {
-        if(ta){ ta.value = hideVis ? stripVisualCues(fresh) : fresh; cdAutoGrowTa(ta); }
+        const np = splitVisualAndBeat(fresh);
+        curVis = np.visual;
+        if(ta){ ta.value = hideVis ? np.spoken : (np.spoken || np.visual); cdAutoGrowTa(ta); }
+        if(!isBullets && !hideVis && np.visual){
+          if(!visTa && ta){
+            visTa = document.createElement('textarea');
+            visTa.className = 'cd-t4-vis-ta';
+            visTa.rows = 1;
+            visTa.spellcheck = false;
+            visTa.dataset.bvis = String(i);
+            visTa.setAttribute('aria-label', 'Visual direction');
+            visTa.placeholder = '[Visual: ...]';
+            ta.parentNode?.insertBefore(visTa, ta);
+            bindVisInput(visTa);
+          }
+          if(visTa){ visTa.value = np.visual; visTa.style.display = ''; cdAutoGrowTa(visTa); }
+        } else if(visTa){
+          visTa.value = ''; visTa.style.display = 'none';
+        }
         toast(`Beat ${i + 1} refreshed`);
       },
       cdT4BoxCleanups
@@ -7130,18 +7215,43 @@ function cdBuildT4(withCascade=false, enterIdx=null){
   const cBox = t4Body.querySelector('[data-cbox]');
   const cSlot = t4Body.querySelector('[data-cslot]');
   const cTa = t4Body.querySelector('[data-cta]');
-  const ctaVisLines = String(cdItem.cta || '').split('\n').filter(l => /^\s*\[[^\]]+\]\s*$/.test(l));
+  let cVisTa = t4Body.querySelector('[data-cvis]');
+  let curCtaVis = ctaVis;
+  const bindCtaVisInput = el => {
+    el?.addEventListener('input', () => {
+      curCtaVis = el.value;
+      cdItem.cta = combineVisualAndBeat(curCtaVis, cTa ? cTa.value : '');
+      saveSpace(space); cdAutoGrowTa(el);
+    });
+  };
+  bindCtaVisInput(cVisTa);
   cTa?.addEventListener('input', () => {
-    cdItem.cta = (hideVis && ctaVisLines.length)
-      ? `${ctaVisLines.join('\n')}\n${cTa.value}`
-      : cTa.value;
+    cdItem.cta = combineVisualAndBeat(curCtaVis, cTa.value);
     saveSpace(space); cdAutoGrowTa(cTa);
   });
   cdAttachBoxSwipeLeft(
     cBox, cSlot,
     () => regenerateClosingAI(cdItem),
     fresh => {
-      if(cTa){ cTa.value = hideVis ? stripVisualCues(fresh) : fresh; cdAutoGrowTa(cTa); }
+      const np = splitVisualAndBeat(fresh);
+      curCtaVis = np.visual;
+      if(cTa){ cTa.value = hideVis ? np.spoken : (np.spoken || np.visual); cdAutoGrowTa(cTa); }
+      if(!isBullets && !hideVis && np.visual){
+        if(!cVisTa && cTa){
+          cVisTa = document.createElement('textarea');
+          cVisTa.className = 'cd-t4-vis-ta';
+          cVisTa.rows = 1;
+          cVisTa.spellcheck = false;
+          cVisTa.dataset.cvis = '';
+          cVisTa.setAttribute('aria-label', 'Closing visual direction');
+          cVisTa.placeholder = '[Visual: ...]';
+          cTa.parentNode?.insertBefore(cVisTa, cTa);
+          bindCtaVisInput(cVisTa);
+        }
+        if(cVisTa){ cVisTa.value = np.visual; cVisTa.style.display = ''; cdAutoGrowTa(cVisTa); }
+      } else if(cVisTa){
+        cVisTa.value = ''; cVisTa.style.display = 'none';
+      }
       toast('Closing refreshed');
     },
     cdT4BoxCleanups
@@ -8041,12 +8151,12 @@ async function expandIdeaWithAI(item){
   const styleFormatRule = isBullets
     ? 'FORMAT (BULLET POINTS ONLY, STRICT): DO NOT write full word-for-word paragraphs. Write ONLY ultra-short, punchy talking-cue bullet points (~5 words per line, each starting with "• " on a new line) so the speaker talks naturally.'
     : (effectiveStyle === 'AI Video'
-        ? 'FORMAT (AI VIDEO — PAIRED VISUAL + NARRATION): Format each beat as 2 lines in the SAME paragraph (separated by \\n\\n between beats): Line 1: [Visual: concise 9:16 AI-generatable visual scene cue], Line 2: Natural spoken narration/AI voiceover for that beat.'
+        ? 'FORMAT (AI VIDEO — PAIRED VISUAL + NARRATION): Format each beat as 2 consecutive lines inside the SAME paragraph (single \\n between Line 1 and Line 2, NO blank line between them; use \\n\\n ONLY between different beats): Line 1: [Visual: concise 9:16 AI-generatable visual scene cue], Line 2: Natural spoken narration/AI voiceover for that beat.'
         : (effectiveStyle === 'Visual + Text'
-            ? 'FORMAT (AUTO FOR VISUAL + TEXT): Format each beat as 2 lines in the SAME paragraph (separated by \\n\\n between beats): Line 1: [Visual: concrete visual/framing cue], Line 2: Punchy On-Screen Text Overlay or short spoken beat.'
+            ? 'FORMAT (AUTO FOR VISUAL + TEXT): Format each beat as 2 consecutive lines inside the SAME paragraph (single \\n between Line 1 and Line 2, NO blank line between them; use \\n\\n ONLY between different beats): Line 1: [Visual: concrete visual/framing cue], Line 2: Punchy On-Screen Text Overlay or short spoken beat.'
             : (effectiveStyle === 'Voiceovers'
-                ? 'FORMAT (AUTO FOR VOICEOVERS): Format each beat as 2 lines in the SAME paragraph (separated by \\n\\n between beats): Line 1: [Visual: short B-roll/visual cue], Line 2: Full word-for-word timed voiceover script ready to read aloud.'
-                : 'FORMAT (ON CAMERA — FULL SCRIPT): Format each beat as 2 lines in the SAME paragraph (separated by \\n\\n between beats): Line 1: [Visual: short framing/action cue], Line 2: Full word-for-word teleprompter script ready to speak naturally on camera.')));
+                ? 'FORMAT (AUTO FOR VOICEOVERS): Format each beat as 2 consecutive lines inside the SAME paragraph (single \\n between Line 1 and Line 2, NO blank line between them; use \\n\\n ONLY between different beats): Line 1: [Visual: short B-roll/visual cue], Line 2: Full word-for-word timed voiceover script ready to read aloud.'
+                : 'FORMAT (ON CAMERA — FULL SCRIPT): Format each beat as 2 consecutive lines inside the SAME paragraph (single \\n between Line 1 and Line 2, NO blank line between them; use \\n\\n ONLY between different beats): Line 1: [Visual: short framing/action cue], Line 2: Full word-for-word teleprompter script ready to speak naturally on camera.')));
   const modeRule = item.mode==='vo'
     ? `NON-LINEAR MODE (ALREADY EDITED VIDEO): Write a timed VOICEOVER script fitting ~${item.duration||35} seconds (~${Math.round((item.duration||35)*2.3)} words) matching the creator's video description.`
     : item.mode==='raw'
@@ -8147,6 +8257,58 @@ Return ONLY valid JSON (no extra text outside JSON):
   recordScriptKeptLearning(item);
 }
 
+function isVisualCueLine(line){
+  return /^\s*\[[^\]]+\]\s*$/.test(String(line || ''));
+}
+function splitVisualAndBeat(text){
+  const lines = String(text || '').replace(/\r/g, '').split('\n');
+  const visLines = [];
+  const beatLines = [];
+  for(const line of lines){
+    if(isVisualCueLine(line)){
+      visLines.push(line.trim());
+    } else {
+      const m = line.match(/^\s*(\[Visual:[^\]]+\])\s*(.+)$/i);
+      if(m){
+        visLines.push(m[1].trim());
+        beatLines.push(m[2].trim());
+      } else {
+        beatLines.push(line);
+      }
+    }
+  }
+  return {
+    visual: visLines.join('\n').trim(),
+    spoken: beatLines.join('\n').trim()
+  };
+}
+function combineVisualAndBeat(visual, spoken){
+  const v = String(visual || '').trim();
+  const s = String(spoken || '').trim();
+  if(v && s) return `${v}\n${s}`;
+  return v || s;
+}
+function mergeVisualPairsInLines(lines){
+  const arr = Array.isArray(lines) ? lines : [];
+  const out = [];
+  for(let i = 0; i < arr.length; i++){
+    const curObj = arr[i];
+    const nxtObj = arr[i + 1];
+    const cur = splitVisualAndBeat(curObj?.text || '');
+    const nxt = nxtObj ? splitVisualAndBeat(nxtObj.text || '') : null;
+    if(cur.visual && !cur.spoken && nxt && nxt.spoken && !nxt.visual){
+      out.push({
+        ...nxtObj,
+        text: combineVisualAndBeat(cur.visual, nxt.spoken),
+        locked: Boolean(curObj?.locked || nxtObj?.locked)
+      });
+      i++;
+    } else {
+      out.push(curObj);
+    }
+  }
+  return out;
+}
 function hasVisualCues(text){
   const s = String(text || '');
   return /^\s*\[Visual:[^\]]*\]/im.test(s) || /^\s*\[[^\]]+\]\s*$/m.test(s);
@@ -8175,7 +8337,8 @@ function splitScriptToLines(bodyText, isBullets=false){
     const sents = raw.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
     if(sents.length > 1) parts = sents;
   }
-  return parts.map(t => ({ text: isBullets && !t.startsWith('• ') ? `• ${t.replace(/^\s*[-*•]+\s*/, '')}` : t, locked: false }));
+  const mapped = parts.map(t => ({ text: isBullets && !t.startsWith('• ') ? `• ${t.replace(/^\s*[-*•]+\s*/, '')}` : t, locked: false }));
+  return isBullets ? mapped : mergeVisualPairsInLines(mapped);
 }
 
 async function regenerateUnlockedScriptLines(item){
@@ -13522,6 +13685,22 @@ function closeReadMode(){
   if(ro){ ro.classList.add('hidden'); ro.setAttribute('aria-hidden', 'true'); }
   document.documentElement.classList.remove('is-read-open');
 }
+function renderReadSectionHtml(rawText, hideVis, isBullets=false, textCls=''){
+  const src = String(rawText || '').trim();
+  if(!src) return '';
+  const blocks = isBullets
+    ? [src]
+    : mergeVisualPairsInLines(src.split(/\n{2,}/).filter(Boolean).map(t => ({ text: t }))).map(x => x.text);
+  const inner = blocks.map(block => {
+    const { visual, spoken } = splitVisualAndBeat(block);
+    if(hideVis){
+      return spoken ? `<div class="read-beat"><div class="read-text${textCls}">${esc(spoken)}</div></div>` : '';
+    }
+    if(!visual && !spoken) return '';
+    return `<div class="read-beat">${visual ? `<div class="read-vis">${esc(visual)}</div>` : ''}${spoken ? `<div class="read-text${textCls}">${esc(spoken)}</div>` : ''}</div>`;
+  }).filter(Boolean).join('');
+  return inner ? `<div class="read-beats">${inner}</div>` : '';
+}
 function openReadMode(){
   const it = space.items.find(x=>x.id===selectedIdeaId);
   if(!it) return;
@@ -13530,15 +13709,24 @@ function openReadMode(){
   $('#read-title').textContent = it.title || it.raw || (it.story||'').slice(0,60) || 'Untitled';
   const whisperEl = $('#read-whisper');
   if(whisperEl) whisperEl.textContent = `for ${it.platform || 'TikTok'} · ${it.targetDuration || '30s'} · ${styleLbl} · ${typeLbl}`;
+  const isBullets = it.onCameraFormat === 'bullets';
+  const hideVis = Boolean(it.hideVisual);
+  const anyVis = !isBullets && (hasVisualCues(it.hook) || hasVisualCues(it.body) || hasVisualCues(it.cta) || (Array.isArray(it.scriptLines) && it.scriptLines.some(l => hasVisualCues(l.text))));
+  const visBtn = $('#t5-vis-btn');
+  if(visBtn){
+    visBtn.classList.toggle('hidden', !(anyVis || hideVis));
+    visBtn.classList.toggle('is-hidden', hideVis);
+    visBtn.textContent = hideVis ? 'Show Visual' : 'Hide Visual';
+  }
   const bodyEl = $('#read-body');
   bodyEl.className = `read-body sz-${readSize}`;
-  const rHook = it.hideVisual ? stripVisualCues(it.hook) : it.hook;
-  const rBody = it.hideVisual ? stripVisualCues(it.body) : it.body;
-  const rCta  = it.hideVisual ? stripVisualCues(it.cta)  : it.cta;
+  const rHookHtml = renderReadSectionHtml(it.hook, hideVis, isBullets, ' is-hook');
+  const rBodyHtml = renderReadSectionHtml(it.body, hideVis, isBullets, '');
+  const rCtaHtml  = renderReadSectionHtml(it.cta, hideVis, isBullets, ' is-closing');
   bodyEl.innerHTML = `
-    ${rHook?`<section class="t5-sec"><span class="t5-lbl">Hook</span><div class="read-text is-hook">${esc(rHook)}</div></section>`:''}
-    ${rBody?`<section class="t5-sec"><span class="t5-lbl">Body</span><div class="read-text">${esc(rBody)}</div></section>`:''}
-    ${rCta?`<section class="t5-sec"><span class="t5-lbl">Closing</span><div class="read-text is-closing">${esc(rCta)}</div></section>`:''}
+    ${rHookHtml?`<section class="t5-sec"><span class="t5-lbl">Hook</span>${rHookHtml}</section>`:''}
+    ${rBodyHtml?`<section class="t5-sec"><span class="t5-lbl">Body</span>${rBodyHtml}</section>`:''}
+    ${rCtaHtml?`<section class="t5-sec"><span class="t5-lbl">Closing</span>${rCtaHtml}</section>`:''}
     ${it.caption?`<section class="t5-sec is-caption"><div class="t5-sec-hdr"><span class="t5-lbl">${esc(it.platform||'Platform')} Caption</span><button type="button" class="t5-copy-cap" id="t5-copy-cap-btn">Copy</button></div><div class="read-text is-caption">${esc(it.caption)}</div></section>`:''}
   `;
   bodyEl.querySelector('#t5-copy-cap-btn')?.addEventListener('click', async e => {
@@ -13551,6 +13739,16 @@ function openReadMode(){
   ro.setAttribute('aria-hidden', 'false');
   document.documentElement.classList.add('is-read-open');
 }
+$('#t5-vis-btn')?.addEventListener('click', ()=>{
+  const it = space.items.find(x=>x.id===selectedIdeaId);
+  if(!it) return;
+  it.hideVisual = !it.hideVisual;
+  saveSpace(space);
+  openReadMode();
+  if(typeof cueDeckOpen !== 'undefined' && cueDeckOpen && cdItem && cdItem.id === it.id && cdStage === 't4'){
+    cdBuildT4(false);
+  }
+});
 $('#t5-edit-btn')?.addEventListener('click', ()=>{
   const it = space.items.find(x=>x.id===selectedIdeaId);
   closeReadMode();
